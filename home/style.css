@@ -1,0 +1,86 @@
+@font-face{font-family:Bungee;src:url(bungee.woff2) format("woff2");font-display:swap}
+/* --c 是一扇窗的宽度，整栋楼都按它缩放 */
+:root{color-scheme:light;--trim:#ffd9c7;--ink:#3d1230;--light:#ffe07a;--glass:#3b2a55;
+  --cols:3;--c:max(78px,min(calc((100vw - 44px)/3.6),14.6svh,150px))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--ink);overflow-x:clip;
+  font:16px/1.5 "PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+svg{display:block}
+[hidden]{display:none!important}
+
+/* 天空固定不动，楼再高背景也不变形 */
+.scene{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:clip}
+.far{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#2a8fb0,#86c5c4 38%,#ffd9ab 66%,#ff9f7d 88%)}
+main{position:relative;flex:1;display:grid;align-content:end;justify-items:center;padding:20px 16px 0}
+.house{position:relative;width:calc(var(--c)*(var(--cols)*1.13 + .21))}
+
+/* 楼顶招牌 */
+.sign{position:relative;margin:0 auto;width:max-content;padding-bottom:calc(var(--c)*.3)}
+.sign svg{position:absolute;left:4%;width:92%;bottom:0;height:calc(var(--c)*.52)}
+h1{position:relative;margin:0;font:400 calc(var(--c)*.78)/1 Bungee,"Arial Black",Impact,sans-serif;color:var(--light);letter-spacing:.02em;
+  text-shadow:1px 1px 0 #d9743f,2px 2px 0 #d9743f,3px 3px 0 #c45b3c,4px 4px 0 #a8453f,5px 5px 0 #a8453f}
+
+/* 屋檐：年份多了以后变成电梯按钮，滚动时留在顶部 */
+.lift{position:sticky;top:0;z-index:3;margin:0 -10px;min-height:16px;background:var(--trim);box-shadow:0 5px 0 #d98f8a,0 10px 0 rgb(61 18 48/.55);
+  display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
+.lift::-webkit-scrollbar{display:none}
+.lift a{flex:none;min-width:44px;height:46px;padding:2px 11px 0;display:grid;place-items:center;font:400 16px/1 Bungee,sans-serif;color:#8a2a4d;text-decoration:none}
+.lift a.zh{position:sticky;left:0;background:#8a2a4d;color:#ffe9dc;font:700 15px/1 inherit;font-family:inherit;padding:0 14px}
+.lift a:hover{background:#fff0e6}.lift a.zh:hover{background:#742044}
+.lift a:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+
+/* 一层楼 = 一年 */
+.floor{position:relative;padding:calc(var(--c)*.17) calc(var(--c)*.17) calc(var(--c)*.24);scroll-margin-top:52px;
+  background:linear-gradient(90deg,var(--wl) 0 5px,transparent 5px calc(100% - var(--c)*.12),var(--wd) 0),var(--w)}
+.floor+.floor{border-top:7px solid var(--trim)}
+.floor h2{margin:0 0 calc(var(--c)*.1);font:400 calc(var(--c)*.3)/1 Bungee,sans-serif;color:var(--trim);padding-top:.1em}
+.floor:first-child{padding-top:calc(var(--c)*.27)}
+.rooms{display:grid;grid-template-columns:repeat(var(--cols),var(--c));grid-auto-rows:calc(var(--c)*1.08);grid-auto-flow:dense;gap:calc(var(--c)*.13)}
+.room,.dark{position:relative;display:block;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.pane{position:absolute;inset:0;overflow:hidden;border:4px solid var(--trim);background:var(--glass);box-shadow:5px 5px 0 var(--wd)}
+.pane svg,.pane img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* 空窗：点一下亮一会儿 */
+.dark{cursor:pointer}
+.dark .in{opacity:0;transition:opacity .25s}
+.dark.on .in{opacity:1}
+.dark::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-6px;height:7px;background:var(--trim);box-shadow:4px 4px 0 var(--wd)}
+
+/* 亮灯的窗 */
+.room .pane{background:var(--light);bottom:calc(var(--c)*.3)}
+.plate{position:absolute;left:-4px;right:-4px;bottom:-4px;min-height:calc(var(--c)*.36);display:flex;align-items:center;justify-content:center;padding:3px 5px;
+  background:var(--light);box-shadow:5px 5px 0 var(--wd);font-size:clamp(13px,calc(var(--c)*.145),17px);font-weight:700;line-height:1.2;text-align:center}
+.plate svg{display:none}
+.big{grid-column:var(--at)/span 2;grid-row:1/span 2}
+.big::before{content:"";position:absolute;inset:-20%;background:radial-gradient(closest-side,rgb(255 214 110/.5),transparent);pointer-events:none}
+.big .pane{bottom:calc(var(--c)*.42);border-width:6px}
+.big .plate{left:-7px;right:-7px;min-height:calc(var(--c)*.46);justify-content:space-between;padding:0 .7em;font-size:clamp(18px,calc(var(--c)*.2),26px)}
+.big .plate svg{display:block;width:1.1em;height:1.1em;flex:none;transition:transform .2s}
+a.room:hover .plate{background:#fff0b3}
+a.big:hover .plate svg,a.big:focus-visible .plate svg{transform:translateX(4px)}
+a.room:focus-visible,.shop:focus-visible{outline:4px solid #fff;outline-offset:6px}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
+.flame:nth-of-type(2n){animation-duration:.9s}
+@keyframes flick{from{transform:scale(1,.86) rotate(-5deg)}to{transform:scale(.92,1.1) rotate(5deg)}}
+
+/* 一楼小店 = 不分年份的功能 */
+#shops{border-top:7px solid var(--trim);background:#5f1a39;padding:calc(var(--c)*.17);scroll-margin-top:52px;
+  display:grid;grid-template-columns:repeat(calc(var(--cols) - 1),minmax(0,1fr));gap:calc(var(--c)*.17)}
+.shop{position:relative;height:calc(var(--c)*1.02);background:#1f7793;border:4px solid var(--trim);border-bottom-width:8px;color:var(--ink);text-decoration:none;display:block}
+.shop svg{position:absolute;inset:0;width:100%;height:100%}
+.shop i{position:absolute;left:-10px;right:-10px;top:calc(var(--c)*.3);height:calc(var(--c)*.2);border-radius:0 0 7px 7px;box-shadow:0 4px 0 rgb(61 18 48/.3);
+  background:repeating-linear-gradient(90deg,#ef6a6a 0 14px,#fff3e8 14px 28px)}
+.shop b{position:absolute;left:-10px;right:-10px;top:-8px;height:calc(var(--c)*.4);background:var(--light);display:grid;place-items:center;font-size:clamp(15px,calc(var(--c)*.17),20px);line-height:1.1}
+a.shop:hover b{background:#fff0b3}
+
+.ground{width:100%;height:auto}
+footer{position:relative;background:var(--ink);color:#ffe9dc;padding:16px max(20px,5vw) 20px;text-align:center;font-size:15px}
+footer p{margin:0}
+.veil{position:fixed;inset:0;z-index:5;background:#fbf8f4;opacity:0;pointer-events:none;transition:opacity .4s .32s}
+.go main{transition:transform .72s cubic-bezier(.6,0,.85,.35)}
+.go .veil{opacity:1}
+
+@media(min-width:720px){:root{--cols:4;--c:max(84px,min(14.6svh,150px))}h1{font-size:calc(var(--c)*.98)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

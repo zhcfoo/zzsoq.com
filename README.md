@@ -2,15 +2,28 @@
 
 个人网站。纯静态页面，没有构建步骤，文件放到 nginx 的网站目录就能用。
 
-| 路径 | 内容 |
-|---|---|
-| `/` | 主页：一栋小楼，每扇亮灯的窗是一个页面（`index.html` 和 `home/`） |
-| `/2026/birthday/` | 生日页。含个人照片，源码不放在这个公开仓库里 |
+主页是一栋小楼：一年一层，新的一年盖在最上面；每扇亮灯的窗是一个页面；不分年份的功能开在一楼当小店。
+
+## 地址规则
+
+| 内容 | 地址 | 例子 |
+|---|---|---|
+| 属于某一年的页面 | `/年份/名字/` | `/2026/birthday/`、`/2027/birthday/` |
+| 不分年份的功能 | `/tools/名字/` | `/tools/countdown/` |
+
+每个页面自带自己的图片、脚本和样式，用相对路径，互不影响。地址定了就不再改。
+
+生日页含个人照片，源码不放在这个公开仓库里。
 
 ## 加一个新页面
 
-1. 把页面放进自己的目录，例如 `2027/travel/index.html`，页面里用相对路径。
-2. 在 `index.html` 的 `<nav class="wall">` 里加一个 `<a class="room" href="2027/travel/">`，写上名字和窗里的图。空窗会自动补齐。
-3. 带 `big` 的是最显眼的大窗，只放一个。
+1. 把页面放进对应目录，例如 `2027/birthday/index.html`。
+2. 在 `index.html` 开头的 `PAGES`（或 `TOOLS`）里加一行。各字段的说明写在那里。
 
-招牌字体是 [Bungee](https://github.com/djrrb/Bungee)，许可见 `home/bungee-LICENSE.txt`。
+楼层、墙色、空窗和窗里的画都会自动生成。满 4 年后，屋檐会变成年份按钮。
+
+## 文件
+
+- `index.html`：网站目录和页面骨架。服务器设为不缓存，改完立刻生效
+- `home/style.css`、`home/main.js`、`home/art.js`：样式、盖楼逻辑、窗里的画。改了要把 `index.html` 里的 `?v=` 加一
+- 招牌字体是 [Bungee](https://github.com/djrrb/Bungee)，许可见 `home/bungee-LICENSE.txt`
