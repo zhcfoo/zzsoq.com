@@ -2,31 +2,27 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>zzsoq 的小楼</title>
+<title>zzsoq</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="zzsoq.com，一栋每年加盖一层的小楼，每扇亮着灯的窗是一个页面。">
-<meta name="theme-color" content="#2a8fb0">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23962f56'/><rect x='8' y='6' width='16' height='20' rx='1' fill='%23ffe07a'/><path d='M16 6v20M8 15h16' stroke='%23962f56' stroke-width='2'/></svg>">
-<link rel="preload" href="home/bungee.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/style.css?v=3">
+<meta name="description" content="坐电梯，去每一年看看。">
+<meta name="theme-color" content="#f3cfcd">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%237a2b3f'/><path d='M7 27V7h18v20z' fill='%23e6cc93'/><path d='M16 7v20' stroke='%237a2b3f' stroke-width='2'/><path d='M9 17l5-5v10zM23 17l-5-5v10z' fill='%239c7338'/></svg>">
+<link rel="preload" href="home/limelight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="home/style.css?v=4">
 </head>
 <body>
 
 <script>
 /* ============ 网站目录：以后加页面只改这里 ============
 
-   页面（按年份自动分楼层，新的一年自动盖在最上面）
+   页面：同一年的放在同一层，新的一年自动多一层
      year  哪一年
-     name  窗户上的名字，最好 6 个字以内
+     name  名牌上的字，最好 6 个字以内
      path  页面地址
-     art   窗里的画，可以不写。'birthday' 是生日蛋糕，蜡烛数字跟着年份变
-     img   想用照片当窗景就写图片地址，代替 art
-     big   这一年最重要的页面写 true，窗户会大一号，每年最多一个
+     art   展品：birthday photo music map calendar message book movie travel newyear gift
+     big   这一年的主角写 true，每年一个
 
-   常用功能（不分年份，放在屋顶阁楼，一打开就能看到）
-     name  名字，最好 5 个字以内
-     path  地址
-     icon  图标，可选：calendar photo music message map heart book star  */
+   常用功能：放在顶楼阁楼，字段一样，不写 year                     */
 
 const PAGES = [
   { year: 2026, name: '生日快乐', path: '2026/birthday/', art: 'birthday', big: true },
@@ -36,72 +32,48 @@ const TOOLS = [
 ];
 </script>
 
-<div class="scene">
-  <svg class="far" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <circle cx="410" cy="470" r="74" fill="#fff3cf"/>
-    <g fill="#fff" opacity=".75">
-      <path d="M150 230c10-30 50-34 64-12 22-16 54 0 50 26 26 0 34 28 8 32H128c-30-4-22-44 22-46z"/>
-      <path d="M850 158c8-24 42-28 54-9 18-12 46 0 42 22 22 0 28 22 6 26H832c-24-4-18-36 18-39z"/>
-    </g>
-    <path fill="#f3a48d" d="M0 800V560h60v-50h70v70h50V470l45-34 45 34v110h60v-60h90v90h70V500h40v-46h16v46h44v120h80V540h70v60h60V480h90v110h50v-70l40-30 40 30v80h70V530h80v270z"/>
-    <path fill="#cf6d7a" d="M0 800V640h90v-60h100v90h50v-50h26v-26h48v26h26v110h80V660h110v60h140v-70h90v40h70V600h110v80h60v-50h100v60h100v110z"/>
-    <path fill="#ffe07a" opacity=".85" d="M112 610h14v18h-14zM150 610h14v18h-14zM112 646h14v18h-14zM280 640h12v16h-12zM860 640h14v18h-14zM896 640h14v18h-14zM896 676h14v18h-14zM1060 660h14v18h-14z"/>
-  </svg>
+<!-- 全站共用的金属、光晕、明暗渐变 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="foil" x2="1" y2=".25"><stop stop-color="#9c7338"/><stop offset=".18" stop-color="#d9b877"/><stop offset=".32" stop-color="#fff1cc"/><stop offset=".48" stop-color="#c99e5f"/><stop offset=".62" stop-color="#94703a"/><stop offset=".8" stop-color="#ecd49e"/><stop offset="1" stop-color="#a87d40"/></linearGradient>
+  <linearGradient id="round"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".25" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#4a1a20" stop-opacity=".28"/></linearGradient>
+  <radialGradient id="ball" cx=".34" cy=".28" r=".8"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#3b1030" stop-opacity=".3"/></radialGradient>
+  <radialGradient id="glow"><stop stop-color="#fff0b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
+</defs></svg>
 
-  <main>
-    <div class="house">
-      <header class="gable">
-        <i class="chimney" aria-hidden="true"></i>
-        <svg class="roof" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
-          <path fill="#4a1f45" d="M0 50L50 0l50 50z"/><path fill="#3a1537" d="M50 0l50 50H88z"/>
-          <path fill="none" stroke="#ef6a6a" stroke-width="13" vector-effect="non-scaling-stroke" d="M0 50L50 0l50 50"/>
-          <path fill="none" stroke="#ffb0a3" stroke-width="3" vector-effect="non-scaling-stroke" d="M0 48.4L50-1.6"/>
-        </svg>
-        <h1>zzsoq</h1>
-        <nav class="attic" id="attic" aria-label="常用功能"></nav>
-      </header>
-      <nav class="attic loft" id="loft" aria-label="更多功能" hidden></nav>
-      <div class="body">
-        <div id="floors"></div>
-        <div class="shaft">
-          <button class="car open" id="car" type="button" aria-haspopup="dialog">
-            <span class="num"></span>
-            <span class="cab" aria-hidden="true">
-              <svg viewBox="0 0 44 56" preserveAspectRatio="xMidYMax slice"><path fill="#ffe59a" d="M0 0h44v56H0z"/><path fill="#e07a63" d="M0 48h44v8H0z"/><path fill="#1d1230" d="M13 52c-2-13 3-19 7-21l-1-8 5 3h4l5-3-1 9c4 4 5 12 3 20z"/><path fill="none" stroke="#1d1230" stroke-width="3" stroke-linecap="round" d="M34 50c7 1 7-6 5-10"/><circle cx="24" cy="31" r="1.4" fill="#ffe07a"/><circle cx="29.500" cy="31" r="1.4" fill="#ffe07a"/></svg>
-              <i></i><i></i>
-            </span>
-            <span class="tag">电梯</span>
-          </button>
-        </div>
-      </div>
-      <svg class="ground" viewBox="0 0 440 104" aria-hidden="true">
-        <path fill="#5f1a39" d="M0 0h440v104H0z"/><path fill="#ffd9c7" d="M0 0h440v7H0z"/><path fill="#45112a" d="M0 7h440v5H0z"/>
-        <path fill="#ffd9c7" d="M176 104V56a44 40 0 0 1 88 0v48z"/><path fill="#1f7793" d="M183 104V57a37 34 0 0 1 74 0v47z"/>
-        <path fill="#ffe07a" d="M190 58a30 28 0 0 1 60 0z"/><path stroke="#ffd9c7" stroke-width="4" d="M220 28v76M183 60h74"/>
-        <path fill="#185f77" d="M190 70h22v26h-22zM228 70h22v26h-22z"/><circle cx="214" cy="82" r="2.5" fill="#ffe07a"/><circle cx="226" cy="82" r="2.5" fill="#ffe07a"/>
-        <path fill="#ffe07a" d="M154 44h12l-2 18h-8zM274 44h12l-2 18h-8z"/><path fill="#3d1230" d="M152 40h16v4h-16zM272 40h16v4h-16z"/>
-        <path fill="#3f8f5a" d="M30 84c-6-22 14-32 24-22 6-16 30-14 34 2 14-8 30 4 24 20z"/><path fill="#2f7349" d="M88 84c10-4 8-14 2-20 12-4 26 6 22 20z"/>
-        <g fill="#ffb0a3"><circle cx="46" cy="70" r="4"/><circle cx="66" cy="62" r="4"/><circle cx="82" cy="74" r="4"/><circle cx="100" cy="72" r="4"/></g>
-        <path fill="#ffd9c7" d="M24 82h94v22H24z"/><path fill="#d98f8a" d="M100 82h18v22h-18z"/>
-        <g fill="none" stroke="#ffe9dc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="330" cy="86" r="16"/><circle cx="386" cy="86" r="16"/><path d="M330 86l14-26h30l12 26M344 60l12 26h-26M356 86l18-26-3-10h10M338 54h12M344 60l-2-6"/></g>
-      </svg>
-    </div>
-  </main>
-  <footer><p>每过一年，加盖一层楼。</p></footer>
-</div>
+<main>
+  <h1>zzsoq</h1>
+  <svg id="dial" viewBox="0 0 300 150" aria-hidden="true"></svg>
+
+  <section id="portal" aria-live="polite" aria-label="当前楼层">
+    <div id="view"></div>
+    <div class="door l" aria-hidden="true"><svg viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice"><use href="#leaf"/></svg><i class="slit"></i></div>
+    <div class="door r" aria-hidden="true"><svg viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice"><use href="#leaf"/></svg><i class="slit"></i></div>
+  </section>
+
+  <nav id="keys" aria-label="电梯按钮"></nav>
+  <div class="lamp l" aria-hidden="true"></div><div class="lamp r" aria-hidden="true"></div>
+  <div class="light" aria-hidden="true"></div>
+</main>
 <div class="veil"></div>
 
-<dialog id="panel" aria-labelledby="panel-t">
-  <div class="plaque">
-    <p class="num" aria-hidden="true"></p>
-    <h2 id="panel-t">去哪一层？</h2>
-    <div class="keys"></div>
-    <button class="shut" type="button">关门</button>
-  </div>
-</dialog>
+<!-- 一扇门的雕花：两扇合起来是一轮太阳 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="leaf" viewBox="0 0 200 520" overflow="visible">
+  <g fill="#fffaf3" opacity=".62"><path d="M200 222V26h-34l22 197zM181 227L132 26H98l71 209zM163 252L26 180v-42l139 106zM162 260H26v40l137-32zM167 279L64 494h34l73-209zM188 297l-22 197h34V298z"/></g><path fill="#c98795" opacity=".5" d="M200 160a100 100 0 0 0 0 200v-16a84 84 0 0 1 0-168z"/>
+  <g fill="none" stroke-linejoin="round">
+    <g id="cut" stroke="#a27a3e" stroke-width="2">
+      <path d="M14 14h186M14 14v492h186M26 26h174M26 26v468h174"/>
+      <path d="M200 176a84 84 0 0 0 0 168M200 160a100 100 0 0 0 0 200M200 222a38 38 0 0 0 0 76M200 236a24 24 0 0 0 0 48"/>
+      <path d="M200 222V26M200 298v196M181 227L132 26M181 293l-49 201M167 241L64 26M167 279L64 494M162 260H26M163 252L26 180M163 268L26 340M165 246L26 96M165 274L26 424"/>
+      <path d="M200 60l-16 22 16 22M200 416l-16 22 16 22M40 40h30L40 70zM40 480h30l-30-30z"/>
+    </g>
+    <use href="#cut" transform="translate(1.500 1.500)" style="stroke:#fff6dc;opacity:.75"/>
+  </g>
+  <path fill="#7a2b3f" stroke="#fff1cc" stroke-width="2" d="M200 244a16 16 0 0 0 0 32z"/>
+</symbol></svg>
 
-<script src="home/art.js?v=3"></script>
-<script src="home/main.js?v=3"></script>
+<script src="home/objects.js?v=4"></script>
+<script src="home/scenes.js?v=4"></script>
+<script src="home/main.js?v=4"></script>
 <script>build(PAGES, TOOLS);</script>
 </body>
 </html>

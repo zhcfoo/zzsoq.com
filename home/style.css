@@ -1,109 +1,143 @@
-@font-face{font-family:Bungee;src:url(bungee.woff2) format("woff2");font-display:swap}
-/* --c 是一扇窗的宽度，整栋楼都按它缩放 */
-:root{color-scheme:light;--trim:#ffd9c7;--ink:#3d1230;--light:#ffe07a;--glass:#3b2a55;
-  --cols:3;--s:52px;--c:max(70px,min(calc((100vw - 44px - var(--s))/3.6),13.2svh,150px))}
+@font-face{font-family:Limelight;src:url(limelight.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Site Serif";src:url(serif-sc.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;
+  --foil:linear-gradient(105deg,#9c7338 0%,#d9b877 16%,#fff4d9 28%,#c99e5f 40%,#8f6a33 52%,#e6cc93 66%,#fff6df 76%,#b8925a 88%,#9c7338 100%);
+  --cn:"Site Serif","Songti SC","Noto Serif SC","STSong","SimSun",serif;
+  /* 门的大小；--u 是门高的 1%，展品按它缩放 */
+  --d:min(62vw,236px,32svh);--rest:calc(var(--d)/2 + 180px);
+  --w:min(100vw - 44px,(100svh - var(--rest))*1.02,560px);--h:min(100svh - var(--rest),var(--w)*1.24);--u:calc(var(--h)/100)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--ink);color:var(--ink);overflow-x:clip;
-  font:16px/1.5 "PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+body{margin:0;color:var(--ink);font:600 16px/1.4 var(--cn);overflow:hidden;background:#efc4c2}
 svg{display:block}
-[hidden]{display:none!important}
 
-/* 天空固定不动，楼再高背景也不变形 */
-.scene{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:clip}
-.far{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#2a8fb0,#86c5c4 38%,#ffd9ab 66%,#ff9f7d 88%)}
-main{position:relative;flex:1;display:grid;align-content:end;justify-items:center;padding:20px 16px 0}
-.house{position:relative;width:calc(var(--c)*(var(--cols)*1.13 + .21) + var(--s))}
-.body{display:grid;grid-template-columns:minmax(0,1fr) var(--s)}
+/* 大堂：粉色护墙板 + 大理石地面 */
+main{position:relative;height:100%;min-height:440px;display:grid;justify-items:center;align-content:center;isolation:isolate;overflow:hidden;
+  background:linear-gradient(90deg,rgb(122 43 63/.2),transparent 28% 72%,rgb(122 43 63/.2)),linear-gradient(#f9e2df,#f0c6c4 76%)}
+main::before{content:"";position:absolute;z-index:-2;inset:0 0 96px;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,rgb(255 255 255/.7) 22px 24px,rgb(177 96 108/.22) 24px 26px,transparent 26px 176px,rgb(177 96 108/.22) 176px 178px,rgb(255 255 255/.7) 178px 180px,transparent 180px 202px) 50% 0/202px 100%}
+main::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:96px;border-top:5px solid #d9b877;
+  background:linear-gradient(rgb(122 43 63/.18),transparent 40%),linear-gradient(100deg,transparent 46%,rgb(255 255 255/.5) 47% 48%,transparent 50%),#fbf3ec}
+h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;text-transform:uppercase;letter-spacing:.12em;text-indent:.12em;
+  background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #6b4a1f)}
 
-/* 三角形阁楼：招牌 + 常用功能 */
-.gable{position:relative;padding-top:calc(var(--c)*.36);display:grid;justify-items:center}
-.roof{position:absolute;left:-10px;width:calc(100% + 20px);top:0;height:100%;overflow:visible}
-.chimney{position:absolute;right:14%;top:26%;width:calc(var(--c)*.36);height:55%;background:linear-gradient(90deg,#b8446c 60%,#8a2a4d 0)}
-.chimney::before{content:"";position:absolute;left:-5px;right:-5px;top:0;height:9px;background:var(--trim)}
-h1{position:relative;margin:0;font:400 calc(var(--c)*.8)/1 Bungee,"Arial Black",Impact,sans-serif;color:var(--light);letter-spacing:.02em;
-  text-shadow:1px 1px 0 #d9743f,2px 2px 0 #d9743f,3px 3px 0 #c45b3c,4px 4px 0 #a8453f,5px 5px 0 #a8453f}
-.attic{position:relative;display:flex;justify-content:center;gap:calc(var(--c)*.1);padding:calc(var(--c)*.14) 0 calc(var(--c)*.16)}
-.loft{flex-wrap:wrap;gap:calc(var(--c)*.12) 0;padding:calc(var(--c)*.06) 6px calc(var(--c)*.18);background:#4a1f45}
-.tool{position:relative;display:grid;justify-items:center;width:calc(var(--c)*.9);color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
-.loft .tool{width:25%}
-.eye{width:calc(var(--c)*.62);aspect-ratio:1;border-radius:50%;border:4px solid var(--trim);background:var(--light);box-shadow:3px 4px 0 #2b0f29;display:grid;place-items:center;overflow:hidden}
-.eye svg{width:58%;height:58%}
-.tool b{position:relative;margin-top:-7px;padding:3px 7px;background:var(--light);box-shadow:3px 3px 0 #2b0f29;font-size:clamp(13px,calc(var(--c)*.15),17px);line-height:1.25;white-space:nowrap}
-a.tool:hover b,a.tool:hover .eye{background:#fff0b3}
-.tool.none .eye{background:linear-gradient(135deg,transparent 38%,#6b4a78 38% 54%,transparent 54% 62%,#6b4a78 62% 68%,transparent 68%),var(--glass)}
-.tool.none .eye::before{content:"";width:100%;height:100%;background:linear-gradient(var(--trim),var(--trim)) 50%/4px 100% no-repeat,linear-gradient(var(--trim),var(--trim)) 50%/100% 4px no-repeat}
+/* 楼层表盘 */
+#dial{width:var(--d);margin:0 0 17px;overflow:visible;aspect-ratio:2}
+#dial text{font:400 15px Limelight,var(--cn);fill:#8a5b62;text-anchor:middle;transition:fill .2s}
+#dial text.cn{font:600 15px var(--cn)}
+#dial text.on{fill:#7a2b3f}
+#dial .way{opacity:.2;transition:opacity .2s}.up #dial .way.u,.down #dial .way.d{opacity:1}
 
-/* 电梯 */
-.shaft{position:relative;overflow:hidden;border:solid var(--trim);border-width:7px 4px 0;
-  background:linear-gradient(90deg,transparent 9px,#6d6a9a 9px 11px,transparent 11px calc(100% - 11px),#6d6a9a calc(100% - 11px) calc(100% - 9px),transparent 0),repeating-linear-gradient(#2d2350 0 34px,#3a2f63 34px 37px)}
-.car{position:absolute;left:0;right:0;top:0;width:100%;padding:0;border:0;background:#f4efe9;color:var(--ink);font:inherit;cursor:pointer;display:grid;transition:transform .45s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent;box-shadow:0 5px 0 rgb(0 0 0/.35)}
-.car::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;margin-left:-1px;height:200vh;background:#c9c4dd}
-.car.ride{transition:none}
-.num{font-family:Bungee,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#1d1230;color:var(--light)}
-.car .num{font-size:13px;line-height:22px;height:22px;text-align:center}
-.cab{position:relative;height:56px;margin:0 3px;overflow:hidden;background:#ffe59a}
-.cab svg{width:100%;height:100%}
-.cab i{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#1f7793,#2a8fb0);transition:transform .28s}
-.cab i:nth-of-type(1){left:0;border-right:1px solid #124f63}.cab i:nth-of-type(2){right:0;border-left:1px solid #124f63}
-.open .cab i:nth-of-type(1){transform:translateX(-86%)}.open .cab i:nth-of-type(2){transform:translateX(86%)}
-.tag{font-size:13px;font-weight:700;line-height:22px;text-align:center}
-.car:hover{background:var(--light)}
-.car:focus-visible{outline:4px solid #ef6a6a;outline-offset:-4px}
+/* 门洞 */
+#portal{position:relative;z-index:1;width:var(--w);height:var(--h);overflow:hidden;background:#2a1218;border-radius:4px;
+  box-shadow:0 0 0 4px #7a2b3f,0 0 0 6px #fff1cc,0 0 0 15px #c49a5a,0 0 0 17px #8a6330,0 0 0 18px #fff1cc,0 14px 30px 14px rgb(90 30 40/.28)}
+#view{position:absolute;inset:0;overflow:hidden}
+#portal.jolt{animation:jolt .16s linear infinite}
+#portal.land{animation:land .5s ease-out}
+@keyframes jolt{0%,100%{transform:translateY(0)}50%{transform:translateY(1.500px)}}
+@keyframes land{0%{transform:translateY(-5px)}45%{transform:translateY(3px)}100%{transform:none}}
 
-/* 电梯里的按钮面板 */
-dialog{border:0;padding:0;background:none;max-width:min(340px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 32px)}
-dialog::backdrop{background:rgb(40 12 40/.6)}
-.plaque{background:#f4efe9;border:5px solid #c9c0c6;border-radius:18px;padding:16px;display:grid;gap:12px;justify-items:center;color:var(--ink)}
-.plaque .num{margin:0;width:100%;border-radius:8px;text-align:center;font-size:30px;line-height:56px}
-.plaque h2{margin:0;font-size:18px;line-height:1.3}
-.keys{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;overflow-y:auto;max-height:50dvh;padding:3px}
-.keys button,.shut{font:400 16px/1 Bungee,sans-serif;color:var(--ink);background:#fff;border:3px solid #b9adb6;cursor:pointer}
-.keys button{height:54px;border-radius:27px;padding:2px 0 0}
-.keys .top{grid-column:1/-1;font:700 17px/1 "PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#4a1f45;color:#ffe9dc;border-color:#4a1f45}
-.keys button:hover{border-color:#ef6a6a}
-.keys [aria-current]{background:var(--light);border-color:#e39a2d}
-.shut{font:700 15px/1 "PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;height:44px;padding:0 24px;border-radius:22px;background:none}
-.keys button:focus-visible,.shut:focus-visible{outline:3px solid #1f7793;outline-offset:2px}
+.door{position:absolute;z-index:4;top:0;bottom:0;width:50.200%;transition:transform .95s cubic-bezier(.72,0,.22,1);
+  background:repeating-linear-gradient(90deg,rgb(255 255 255/.1) 0 1px,transparent 1px 3px),linear-gradient(97deg,#cfae74,#f3e4bf 22%,#dfc48d 46%,#fbf4df 68%,#e3ca96 84%,#c9a567)}
+.door.l{left:0;box-shadow:2px 0 0 #6b4a1f}
+.door.r{right:0;box-shadow:-2px 0 0 #6b4a1f}
+.door svg{width:100%;height:100%}
+.door.r svg{transform:scaleX(-1)}
+.open .door.l{transform:translateX(-96.500%)}.open .door.r{transform:translateX(96.500%)}
+/* 门上的小窗：经过楼层时有光扫过 */
+.slit{position:absolute;top:13%;height:21%;width:15%;border-radius:99px;background-color:#33141d;box-shadow:0 0 0 3px #8a6330,0 0 0 5px #fff1cc,inset 0 4px 8px #000a;
+  background-image:linear-gradient(transparent 42%,#ffe9b0 50% 78%,transparent 86%);background-size:100% 220px;background-position:0 calc(var(--pos,0)*220px + 96px)}
+.door.l .slit{left:34%}.door.r .slit{right:34%}
 
-/* 一层楼 = 一年 */
-.floor{position:relative;padding:calc(var(--c)*.17) calc(var(--c)*.17) calc(var(--c)*.24);border-top:7px solid var(--trim);
-  background:linear-gradient(90deg,var(--wl) 0 5px,transparent 5px calc(100% - var(--c)*.12),var(--wd) 0),var(--w)}
-.floor h2{margin:0 0 calc(var(--c)*.1);font:400 calc(var(--c)*.3)/1 Bungee,sans-serif;color:var(--trim);padding-top:.1em}
-.rooms{display:grid;grid-template-columns:repeat(var(--cols),var(--c));grid-auto-rows:calc(var(--c)*1.08);grid-auto-flow:dense;gap:calc(var(--c)*.13)}
-.room,.dark{position:relative;display:block;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
-.pane{position:absolute;inset:0;overflow:hidden;border:4px solid var(--trim);background:var(--glass);box-shadow:5px 5px 0 var(--wd)}
-.pane svg,.pane img{width:100%;height:100%;object-fit:cover;display:block}
+/* 场景 */
+#view>svg{position:absolute;inset:0;width:100%;height:100%}
+.row{position:absolute;inset:0;display:flex;align-items:flex-end;gap:calc(var(--u)*1.500);padding:0 calc(var(--u)*4) calc(var(--u)*4.500);overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.row::-webkit-scrollbar{display:none}
+.row::before,.row::after{content:"";margin:auto}
+.it{position:relative;flex:none;scroll-snap-align:center;display:grid;justify-items:center;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.it>svg,.it>img{height:calc(var(--u)*34);width:auto;aspect-ratio:220/260;overflow:visible;transition:transform .35s cubic-bezier(.3,1.600,.5,1);transform-origin:50% 100%}
+.it>img{object-fit:cover;border:5px solid #d9b877;border-radius:3px}
+.it.big{order:0}.it.big>svg,.it.big>img{height:calc(var(--u)*60)}
+.it b{position:relative;margin-top:calc(var(--u)*-1);min-height:32px;padding:5px 13px 4px;display:flex;align-items:center;gap:7px;border-radius:3px;font-size:15px;white-space:nowrap;
+  background:linear-gradient(105deg,#ead09a,#fff6df 45%,#e2c386);box-shadow:0 0 0 1px #8a6330,0 0 0 3px #fff6df,0 0 0 4px #a87d40,0 6px 12px rgb(60 20 20/.35)}
+.it.big b{min-height:44px;padding:7px 20px 6px;font-size:21px}
+.it b svg{width:18px;height:18px}
+a.it:hover>svg,a.it:focus-visible>svg{transform:scale(1.045)}
+a.it:active>svg{transform:scale(.98)}
+.it:focus-visible{outline:none}.it:focus-visible b{outline:3px solid var(--wine);outline-offset:5px}
+.note-card{position:absolute;left:50%;bottom:calc(var(--u)*9);transform:translateX(-50%);margin:0;padding:9px 18px;border-radius:3px;background:#fffaf3;box-shadow:0 0 0 2px #d9b877,0 6px 14px rgb(60 20 20/.35);font-size:16px;white-space:nowrap}
 
-/* 空窗：点一下亮一会儿 */
-.dark{cursor:pointer}
-.dark .in{opacity:0;transition:opacity .25s}
-.dark.on .in{opacity:1}
-.dark::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-6px;height:7px;background:var(--trim);box-shadow:4px 4px 0 var(--wd)}
+/* 阁楼：功能摆在木架上，全部看得见，多了自动加一排 */
+.shelf{flex-wrap:wrap;justify-content:center;align-content:flex-end;gap:calc(var(--u)*2.500) 0;padding:0 calc(var(--u)*3) calc(var(--u)*4)}
+.shelf::before,.shelf::after{display:none}
+.shelf .it{width:33.330%}.shelf.four .it{width:25%}
+.shelf .it>svg,.shelf .it>img{height:calc(var(--u)*25)}
+.shelf .it::after{content:"";position:absolute;z-index:0;left:0;right:0;top:calc(var(--u)*24);height:calc(var(--u)*2.600);background:linear-gradient(#c08a5a,#8a5639);box-shadow:0 5px 8px rgb(60 20 10/.35)}
+.shelf .it>svg{position:relative;z-index:1}.shelf .it b{z-index:1;margin-top:calc(var(--u)*1.200);padding:5px 9px 4px;font-size:14px}
 
-/* 亮灯的窗 */
-.room .pane{background:var(--light);bottom:calc(var(--c)*.3)}
-.plate{position:absolute;left:-4px;right:-4px;bottom:-4px;min-height:calc(var(--c)*.36);display:flex;align-items:center;justify-content:center;padding:3px 5px;
-  background:var(--light);box-shadow:5px 5px 0 var(--wd);font-size:clamp(13px,calc(var(--c)*.145),17px);font-weight:700;line-height:1.2;text-align:center}
-.plate svg{display:none}
-.big{grid-column:var(--at)/span 2;grid-row:1/span 2}
-.big::before{content:"";position:absolute;inset:-20%;background:radial-gradient(closest-side,rgb(255 214 110/.5),transparent);pointer-events:none}
-.big .pane{bottom:calc(var(--c)*.42);border-width:6px}
-.big .plate{left:-7px;right:-7px;min-height:calc(var(--c)*.46);justify-content:space-between;padding:0 .7em;font-size:clamp(18px,calc(var(--c)*.2),26px)}
-.big .plate svg{display:block;width:1.1em;height:1.1em;flex:none;transition:transform .2s}
-a.room:hover .plate{background:#fff0b3}
-a.big:hover .plate svg,a.big:focus-visible .plate svg{transform:translateX(4px)}
-a.room:focus-visible,a.tool:focus-visible{outline:4px solid #fff;outline-offset:6px}
-.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
-.flame:nth-of-type(2n){animation-duration:.9s}
-@keyframes flick{from{transform:scale(1,.86) rotate(-5deg)}to{transform:scale(.92,1.1) rotate(5deg)}}
+.full .clock,.full .trunk{display:none}
 
-.ground{width:100%;height:auto}
-footer{position:relative;background:var(--ink);color:#ffe9dc;padding:16px max(20px,5vw) 20px;text-align:center;font-size:15px}
-footer p{margin:0}
-.veil{position:fixed;inset:0;z-index:5;background:#fbf8f4;opacity:0;pointer-events:none;transition:opacity .4s .32s}
-.go main{transition:transform .72s cubic-bezier(.6,0,.85,.35)}
-.go .veil{opacity:1}
+/* 按钮面板 */
+#keys{z-index:3;margin-top:33px;max-width:calc(100vw - 24px);display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:8px 14px;border-radius:36px;
+  background:repeating-linear-gradient(90deg,rgb(255 255 255/.12) 0 1px,transparent 1px 4px),linear-gradient(100deg,#cda665,#f3e0b2 40%,#cfa765 70%,#ecd6a2);box-shadow:0 0 0 2px #8a6330,0 0 0 4px #fff1cc,0 10px 18px rgb(90 30 40/.3)}
+#keys::-webkit-scrollbar{display:none}
+#keys button{flex:none;min-width:52px;height:48px;padding:3px 9px 0;border-radius:24px;border:0;cursor:pointer;font:400 16px/1 Limelight,serif;color:var(--ink);
+  background:radial-gradient(circle at 40% 28%,#fff,#f3e8dc 62%,#d9c6b4);box-shadow:0 0 0 2px #8a6330,0 3px 5px rgb(60 30 10/.45);transition:box-shadow .2s,transform .1s,background .2s;-webkit-tap-highlight-color:transparent}
+#keys button.cn{font:600 16px/1 var(--cn);padding:0 13px}
+#keys button:active{transform:translateY(2px)}
+#keys [aria-current]{color:#fff;background:radial-gradient(circle at 40% 28%,#d1758a,#8c2f47 70%);box-shadow:0 0 0 2px #8a6330,0 0 16px 4px #ffb3a0}
+#keys button:focus-visible{outline:3px solid var(--wine);outline-offset:4px}
 
-@media(min-width:720px){:root{--cols:4;--s:66px;--c:max(84px,min(12.9svh,150px))}h1{font-size:calc(var(--c)*.96)}.cab{height:72px}.car .num{font-size:16px;line-height:26px;height:26px}.tag{font-size:14px;line-height:25px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 开门时洒到地上的光；两侧壁灯 */
+.light{position:absolute;z-index:-1;left:50%;bottom:0;width:calc(var(--w)*1.250);height:96px;margin-left:calc(var(--w)*-.625);clip-path:polygon(10% 0,90% 0,100% 100%,0 100%);background:linear-gradient(#fff3c9,rgb(255 243 201/.15));opacity:0;transition:opacity .9s}
+.opened .light{opacity:.85}
+.lamp{display:none}
+@media(min-width:900px){.lamp{display:block;position:absolute;top:26%;width:34px;height:92px;border-radius:17px 17px 5px 5px;background:linear-gradient(#fffdf2,#ffe6ad);box-shadow:0 0 0 3px #b98d4c,0 0 70px 34px rgb(255 226 160/.75)}
+  .lamp::after{content:"";position:absolute;left:50%;top:100%;width:20px;height:44px;margin-left:-10px;background:var(--foil);clip-path:polygon(0 0,100% 0,68% 100%,32% 100%)}
+  .lamp.l{left:calc(50% - var(--w)/2 - 150px)}.lamp.r{left:calc(50% + var(--w)/2 + 116px)}}
+
+/* 走进页面 */
+.veil{position:fixed;z-index:9;inset:0;background:#fbf8f4;opacity:0;pointer-events:none;transition:opacity .45s .4s}
+.go .veil{opacity:1}.go main{transition:transform .85s cubic-bezier(.6,0,.8,.4)}
+
+/* 场景里的小动作 */
+@keyframes swing{from{transform:rotate(-2.200deg)}to{transform:rotate(2.200deg)}}
+@keyframes sway{to{transform:skewX(1.400deg)}}
+@keyframes drift{from{transform:translateX(-16px)}to{transform:translateX(20px)}}
+@keyframes flick{from{transform:scale(1,.86) rotate(-4deg)}to{transform:scale(.92,1.120) rotate(4deg)}}
+@keyframes fall{0%{transform:translate(var(--x),-20px) rotate(0)}100%{transform:translate(calc(var(--x) + 60px),490px) rotate(540deg)}}
+@keyframes wave{to{transform:translateX(40px)}}
+@keyframes sail{from{transform:translate(-14px,0) rotate(-1.500deg)}to{transform:translate(18px,2px) rotate(1.500deg)}}
+@keyframes tw{50%{opacity:.25}}
+@keyframes meteor{0%,72%{transform:translate(430px,30px);opacity:0}75%{opacity:1}88%,100%{transform:translate(130px,176px);opacity:0}}
+@keyframes bob{from{transform:translateY(3px)}to{transform:translateY(-6px)}}
+@keyframes fly{0%{transform:translate(120px,250px)}25%{transform:translate(190px,170px)}50%{transform:translate(300px,210px)}75%{transform:translate(350px,130px)}100%{transform:translate(120px,250px)}}
+@keyframes flap{to{transform:scaleX(.35)}}
+.swing{animation:swing 4.500s ease-in-out infinite alternate}
+.sway{animation:sway 5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.drift{animation:drift 16s ease-in-out infinite alternate}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .9s ease-in-out infinite alternate}
+.fall ellipse{animation:fall var(--t) linear var(--d) infinite}
+.wave{animation:wave 3.600s linear var(--d) infinite}
+.sail{transform-box:fill-box;transform-origin:50% 100%;animation:sail 5s ease-in-out infinite alternate}.sail.b{animation-duration:7s}
+.tw{animation:tw 2.800s ease-in-out var(--d,0s) infinite}
+.meteor{animation:meteor 7s ease-in infinite}
+.bob,.note{animation:bob 2.600s ease-in-out infinite alternate}
+.bfly{animation:fly 15s ease-in-out infinite}.bfly.b{animation-duration:21s;animation-direction:reverse}
+.flap{animation:flap .22s ease-in-out infinite alternate}
+
+@media(min-width:900px){
+  :root{--d:min(260px,30svh);--rest:calc(var(--d)/2 + 100px);--w:min((100svh - var(--rest))*1.04,640px);--h:min(100svh - var(--rest),var(--w)*1.05)}
+  #keys{position:absolute;left:calc(50% + var(--w)/2 + 44px);top:50%;transform:translateY(-34%);margin:0;flex-direction:column;overflow:hidden auto;max-height:58vh;padding:16px 10px}
+  .lamp.r{left:calc(50% + var(--w)/2 + 66px);top:15%;height:70px}.lamp.l{left:calc(50% - var(--w)/2 - 100px);top:15%;height:70px}
+}
+/* 系统开了“减弱动态效果”：开关门保留，晃动和装饰动画停掉 */
+@media(prefers-reduced-motion:reduce){#view *,#portal.jolt,#portal.land{animation:none!important}.fall,.meteor,.bfly{display:none}.go main{transition:none}}
+/* 手机横屏：表盘放左边，按钮放右边，门占满高度 */
+@media(max-height:520px) and (min-width:560px){
+  :root{--d:150px;--h:calc(100svh - 56px);--w:min(calc(var(--h)*1.050),56vw)}
+  main{min-height:0}main::after{height:44px}main::before{inset:0 0 44px}.light{height:44px}.lamp{display:none}
+  h1{position:absolute;left:0;width:calc(50% - var(--w)/2 - 18px);top:calc(50% - 78px);font-size:22px}
+  #dial{position:absolute;margin:0;left:calc((50% - var(--w)/2 - 18px - var(--d))/2);top:calc(50% - 40px)}
+  #keys{position:absolute;left:auto;right:calc((50% - var(--w)/2 - 18px - 76px)/2);top:50%;transform:translateY(-50%);margin:0;flex-direction:column;overflow:hidden auto;max-height:calc(100svh - 32px);padding:12px 10px}
+}

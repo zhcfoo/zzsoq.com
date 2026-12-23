@@ -1,0 +1,3 @@
+limelight.woff2：Limelight，Sorkin Type Co，SIL Open Font License 1.1
+serif-sc.woff2：Noto Serif SC（思源宋体）SemiBold 的常用字子集，Google / Adobe，SIL Open Font License 1.1
+许可全文：https://openfontlicense.org

@@ -1,132 +1,126 @@
 {
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  // 每层楼的墙色：主色、暗面、亮边。按年份轮换
-  const WALLS = [['#962f56', '#742044', '#b8446c'], ['#1f7f86', '#155f66', '#37a0a3'], ['#cf6640', '#a34a2c', '#ea8762'],
-    ['#6a3a78', '#4d2759', '#8a5298'], ['#2f6ea3', '#20517c', '#4d8dc2'], ['#b8475a', '#8f3144', '#d66a78']];
-  const BIG_FLOORS = 3;   // 最近几年用大窗，更早的年份收成小窗，楼不会无限变高
-  const GABLE = 3;        // 三角形里放得下几个功能，多出来的排到下面一排
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const root = document.documentElement, main = $('main'), portal = $('#portal'), view = $('#view'), keys = $('#keys'), dial = $('#dial');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="#7a2b3f" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
 
-  const sash = '<path d="M50 0v116M0 50h100" stroke="#ffd9c7" stroke-width="4"/>';
-  const LOOKS = [
-    '<path fill="#f3a48d" d="M0 0h26q6 60-10 116H0zM100 0H74q-6 60 10 116h16z"/>', '',
-    '<path fill="#3f8f5a" d="M46 92c-18-6-20-26-14-38 10 6 16 16 16 26 0-16 6-30 18-36 6 18-2 40-16 48z"/><path fill="#ef6a6a" d="M36 90h28l-5 26H41z"/>',
-    '<path fill="#1d1230" d="M30 116c-4-26 6-40 16-44l-2-16 10 7h8l10-7-2 18c8 8 10 26 6 42z"/><path fill="none" stroke="#1d1230" stroke-width="7" stroke-linecap="round" d="M74 112c18 2 18-14 12-24"/><g fill="#ffe07a"><circle cx="53" cy="71" r="2.6"/><circle cx="64" cy="71" r="2.6"/></g>',
-    '<path fill="#e9b9a8" d="M0 0h100v46H0z"/><path stroke="#c88a86" stroke-width="2.5" d="M0 9h100M0 18h100M0 27h100M0 36h100M0 45h100"/>', ''];
-  const dark = n => `<span class="dark" aria-hidden="true"><span class="pane"><svg viewBox="0 0 100 116" preserveAspectRatio="none">
-    <path fill="#3b2a55" d="M0 0h100v116H0z"/><path fill="#6b4a78" d="M0 70L70 0h30L0 100z"/><path fill="#8a5f86" d="M0 116L100 16v14L14 116z"/>
-    <g class="in"><path fill="#ffe59a" d="M0 0h100v116H0z"/><path fill="#e07a63" d="M0 98h100v18H0z"/><path fill="#d99a5b" d="M30 74h42v30H30z"/><path fill="#b87a42" d="M60 74h12v30H60z"/><path fill="#f3c98a" d="M47 74h8v12h-8z"/></g>
-    ${LOOKS[n % LOOKS.length]}${sash}</svg></span></span>`;
+  let floors = [], cur = -1, busy = false, next = null, run = 0;
 
-  // 有地址的是链接；没地址的只是摆设
-  const link = (cls, path, inner) => path ? `<a class="${cls}" href="${esc(path)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
-  const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
-  const room = (p, n, big) => link(big ? 'room big' : 'room', p.path,
-    `<span class="pane" aria-hidden="true">${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy">`
-      : `<svg viewBox="0 0 220 190" preserveAspectRatio="xMidYMax slice">${(ART[p.art] || ART.room)(p.year, n)}</svg>`}</span><span class="plate">${esc(p.name)}${arrow}</span>`);
-
-  const wide = matchMedia('(min-width:720px)');
-  let data = [[], []];
-  const draw = () => {
-    const [pages, tools] = data, cols = wide.matches ? 4 : 3;
-    const years = [...new Set(pages.map(p => p.year))].sort((a, b) => b - a);
-    $('#floors').innerHTML = years.map((y, i) => {
-      const list = pages.filter(p => p.year === y), star = i < BIG_FLOORS ? list.find(p => p.big) : null;
-      list.sort((a, b) => !!b.big - !!a.big);
-      const used = list.length + (star ? 3 : 0), rows = Math.max(star ? 2 : 1, Math.ceil(used / cols));
-      const [w, wd, wl] = WALLS[(((y - 2026) % WALLS.length) + WALLS.length) % WALLS.length];
-      return `<section class="floor" id="y${y}" style="--w:${w};--wd:${wd};--wl:${wl};--at:${y % 2 ? 1 : 2}"><h2>${y}</h2><div class="rooms">${
-        list.map((p, n) => room(p, n, p === star)).join('')}${Array.from({ length: rows * cols - used }, (_, n) => dark(n + y)).join('')}</div></section>`;
-    }).join('');
-    const tool = t => link('tool', t.path, `<span class="eye" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">${ICON[t.icon] || ICON.star}</svg></span><b>${esc(t.name)}</b>`);
-    $('#attic').innerHTML = tools.length ? tools.slice(0, GABLE).map(tool).join('') : '<span class="tool none" aria-hidden="true"><span class="eye"></span></span>'.repeat(GABLE);
-    $('#loft').hidden = tools.length <= GABLE;
-    $('#loft').innerHTML = tools.slice(GABLE).map(tool).join('');
-    $('.keys').innerHTML = `<button class="top" type="button" data-to="top">顶楼 · 常用功能</button>` + years.map(y => `<button type="button" data-to="${y}">${y}</button>`).join('');
-    at = null; pin = null; follow(true);
+  // ---- 楼层表盘 ----
+  const angle = p => floors.length < 2 ? 0 : -68 + 136 * p / (floors.length - 1);
+  const drawDial = () => {
+    const n = floors.length, skip = Math.ceil(n / 9);
+    const at = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [150 + Math.cos(a) * r, 142 + Math.sin(a) * r]; };
+    dial.innerHTML = `<path fill="#7a2b3f" d="M8 146a142 142 0 0 1 284 0z"/><path fill="url(#foil)" d="M12 146a138 138 0 0 1 276 0z"/><path fill="#fffaf3" d="M20 146a130 130 0 0 1 260 0z"/>
+      <path fill="#f4dcd8" d="M66 146a84 84 0 0 1 168 0z"/><g stroke="url(#foil)" stroke-width="2.200">${Array.from({ length: 13 }, (_, i) => { const [x, y] = at(-78 + i * 13, 82), [a, b] = at(-78 + i * 13, 34); return `<path d="M${a} ${b}L${x} ${y}"/>`; }).join('')}</g><path fill="none" stroke="url(#foil)" stroke-width="3" d="M66 146a84 84 0 0 1 168 0"/>
+      ${floors.map((f, i) => { const [x, y] = at(angle(i), 108), [a, b] = at(angle(i), 92), [c, d] = at(angle(i), 85); const label = f.top ? '顶' : n > 6 ? `’${String(f.year).slice(-2)}` : f.year;
+        return `<path stroke="#8a6330" stroke-width="2.500" d="M${a} ${b}L${c} ${d}"/>` + (f.top || (i % skip === 0 && (skip === 1 || i < n - 2)) ? `<text data-i="${i}" class="${f.top ? 'cn' : ''}" x="${x}" y="${y + 5}" transform="rotate(${angle(i) * .82} ${x} ${y})">${label}</text>` : ''); }).join('')}
+      <g id="needle"><path fill="#4a1220" d="M145.500 142L150 48l4.500 94z"/><path fill="#c25a6e" d="M150 142V48l4.500 94z"/></g><circle cx="150" cy="142" r="15" fill="url(#foil)"/><circle cx="150" cy="142" r="8" fill="#7a2b3f"/>
+      <path class="way u" fill="#e0483e" d="M271 24l13 20h-26z"/><path class="way d" fill="#e0483e" d="M29 44l13-20H16z"/>`;
+  };
+  const setPos = p => {
+    $('#needle').style.cssText = `transform:rotate(${angle(p)}deg);transform-origin:150px 142px`;
+    portal.style.setProperty('--pos', p);
+    const near = String(Math.round(p));
+    dial.querySelectorAll('text').forEach(t => t.classList.toggle('on', t.dataset.i === near));
   };
 
-  // ---- 电梯 ----
-  const car = $('#car'), panel = $('#panel'), calm = matchMedia('(prefers-reduced-motion:reduce)');
-  let at = null, pin = null, trip = 0, carY = 0, doors = 0;
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const floors = () => [...document.querySelectorAll('.floor')];
-  const topOf = el => { let y = 0; for (; el; el = el.offsetParent) y += el.offsetTop; return y; };
-  const show = to => {
-    at = to;
-    const label = to === 'top' ? '顶楼' : to;
-    document.querySelectorAll('.num').forEach(e => { e.textContent = label; });
-    car.setAttribute('aria-label', `电梯，现在在${label}，点开选楼层`);
-    document.querySelectorAll('.keys button').forEach(b => b.dataset.to === String(to) ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  // ---- 门后的场景 ----
+  const item = (p, year) => {
+    const pic = p.img ? `<img src="${esc(p.img)}" alt="">` : `<svg viewBox="0 0 220 260" aria-hidden="true">${(ART[p.art] || ART.gift)(year)}</svg>`;
+    const inner = `${pic}<b>${esc(p.name)}${p.big ? arrow : ''}</b>`, cls = p.big ? 'it big' : 'it';
+    return p.path ? `<a class="${cls}" href="${esc(p.path)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
   };
-  const place = y => { carY = y; car.style.transform = `translateY(${y}px)`; };
-  // 轿厢停在某层时的位置；scroll 是停下时页面滚到哪里
-  const stop = (to, scroll) => {
-    const max = $('.shaft').clientHeight - car.offsetHeight - 6, f = document.getElementById('y' + to);
-    if (!f) return 4;
-    const base = topOf($('.shaft')), mid = topOf(f) - base + f.offsetHeight / 2 - car.offsetHeight / 2;
-    return clamp(clamp(mid, scroll - base + 12, scroll - base + innerHeight - car.offsetHeight - 12), 4, max);
+  const render = f => {
+    const all = Object.values(YEAR_SCENE), name = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length];
+    // 主角放中间，其他的分到两边
+    const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
+    const list = big.length ? [...rest.slice(0, half), ...big, ...rest.slice(half)] : rest;
+    view.innerHTML = `<svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]()}</svg>`
+      + (list.length ? `<div class="row${f.top ? ` shelf${list.length === 4 || list.length > 6 ? ' four' : ''}` : ''}">${list.map(p => item(p, f.year)).join('')}</div>` : '<p class="note-card">常用功能以后放这里</p>');
+    view.classList.toggle('full', !!f.top && list.length > 4);
+    const row = view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
+    if (row && star) row.scrollLeft = star.offsetLeft + star.offsetWidth / 2 - row.clientWidth / 2;
+    if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
+    portal.setAttribute('aria-label', f.top ? '顶楼，常用功能' : `${f.year} 年`);
+    clock();
   };
-  // 手动滚动时，电梯自己跟到眼前这一层
-  const follow = now => {
-    if (trip) return;
-    if (pin !== null) { if (Math.abs(scrollY - pin) < 30 && !now) return; pin = null; }
-    const eye = scrollY + innerHeight * .45, all = floors();
-    const f = all.find(f => topOf(f) + f.offsetHeight > eye) || all[all.length - 1];
-    if (!f) return;
-    const to = f.id.slice(1), moved = to !== String(at);
-    if (now === true) { car.classList.add('ride'); requestAnimationFrame(() => car.classList.remove('ride')); }
-    else if (moved) { car.classList.remove('open'); clearTimeout(doors); doors = setTimeout(() => car.classList.add('open'), 480); }
-    if (moved) show(to);
-    place(stop(to, scrollY));
+  const clock = () => {
+    const h = $('#hh'), m = $('#mm'), t = new Date();
+    if (h) { h.setAttribute('transform', `rotate(${t.getHours() * 30 + t.getMinutes() / 2})`); m.setAttribute('transform', `rotate(${t.getMinutes() * 6})`); }
   };
-  // 坐电梯：关门，画面和轿厢一起走，到了开门
-  const ride = to => {
-    const f = document.getElementById('y' + to), limit = document.documentElement.scrollHeight - innerHeight;
-    const goal = f ? clamp(topOf(f) - Math.max(14, (innerHeight - f.offsetHeight) / 2), 0, limit) : 0;
-    const s0 = scrollY, y0 = carY, y1 = stop(to, goal), id = ++trip, end = () => { trip = 0; pin = scrollY; car.classList.remove('ride'); car.classList.add('open'); show(to); };
-    if (calm.matches) { scrollTo(0, goal); place(y1); end(); return; }
-    clearTimeout(doors); car.classList.remove('open'); car.classList.add('ride');
-    const time = clamp(500 + Math.abs(goal - s0) * .45 + Math.abs(y1 - y0) * .3, 600, 2400), t0 = performance.now() + 300;
+  setInterval(clock, 15000);
+
+  // ---- 开关门和升降 ----
+  const doors = open => { portal.classList.toggle('open', open); root.classList.toggle('opened', open); view.inert = !open; };
+  const light = i => keys.querySelectorAll('button').forEach(b => {
+    if (+b.dataset.i !== i) return b.removeAttribute('aria-current');
+    b.setAttribute('aria-current', 'true');
+    const box = keys.getBoundingClientRect(), r = b.getBoundingClientRect();
+    keys.scrollBy({ left: r.left + r.width / 2 - box.left - box.width / 2, top: r.top + r.height / 2 - box.top - box.height / 2, behavior: 'smooth' });
+  });
+  const travel = (a, b, id) => new Promise(done => {
+    const time = Math.min(3000, 900 + Math.abs(b - a) * 420), t0 = performance.now();
     const step = t => {
-      if (trip !== id) return;
-      const k = clamp((t - t0) / time, 0, 1), e = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
-      scrollTo(0, s0 + (goal - s0) * e); place(y0 + (y1 - y0) * e);
-      const mid = topOf($('.shaft')) + carY + car.offsetHeight / 2, now = floors().find(f => topOf(f) + f.offsetHeight > mid);
-      if (k < 1 && now && now.id.slice(1) !== String(at)) show(now.id.slice(1));
-      k < 1 ? requestAnimationFrame(step) : end();
+      if (id !== run) return done();
+      const k = Math.min(1, Math.max(0, (t - t0) / time)), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
+      setPos(a + (b - a) * e);
+      k < 1 ? requestAnimationFrame(step) : done();
     };
     requestAnimationFrame(step);
+  });
+  const go = async i => {
+    i = Math.max(0, Math.min(floors.length - 1, i));
+    if (busy) { next = i; light(i); return; }
+    if (i === cur) return;
+    busy = true; const id = run, from = cur;
+    light(i); doors(false); await wait(960); if (id !== run) return;
+    root.classList.add(i > from ? 'up' : 'down');
+    if (!calm.matches) portal.classList.add('jolt');
+    await travel(from, i, id); if (id !== run) return;
+    portal.classList.remove('jolt'); portal.classList.add('land'); root.classList.remove('up', 'down');
+    cur = i; render(floors[i]);
+    try { history.replaceState(null, '', '#' + floors[i].id); } catch { }
+    await wait(320); if (id !== run) return;
+    doors(true); await wait(900); if (id !== run) return;
+    portal.classList.remove('land'); busy = false;
+    const n = next; next = null; if (n !== null && n !== cur) go(n);
   };
-  // 途中自己动手滚动，就把控制权还回去
-  for (const x of ['wheel', 'touchstart']) addEventListener(x, () => { if (trip) { trip = 0; car.classList.remove('ride'); car.classList.add('open'); follow(); } }, { passive: true });
-  addEventListener('scroll', () => follow(), { passive: true });
-  addEventListener('resize', () => follow(true));
-  addEventListener('load', () => follow(true));
-  car.addEventListener('click', () => { panel.showModal(); panel.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' }); });
-  panel.addEventListener('click', e => {
-    const k = e.target.closest('[data-to]');
-    if (k || e.target === panel || e.target.closest('.shut')) panel.close();
-    if (k) ride(k.dataset.to);
-  });
 
-  window.build = (pages, tools) => { data = [pages, tools]; draw(); };
-  wide.addEventListener('change', draw);
+  window.build = (pages, tools) => {
+    run++; busy = false; next = null; root.classList.remove('up', 'down', 'go'); portal.classList.remove('jolt', 'land');
+    const years = [...new Set(pages.map(p => p.year))].sort((a, b) => a - b);
+    floors = [...years.map(y => ({ id: 'y' + y, year: y, items: pages.filter(p => p.year === y) })), { id: 'top', top: true, items: tools }];
+    // 面板从高到低排：顶楼、最新一年……
+    keys.innerHTML = floors.map((f, i) => `<button type="button" data-i="${i}" class="${f.top ? 'cn' : ''}">${f.top ? '顶楼' : f.year}</button>`).reverse().join('');
+    drawDial();
+    const back = floors.findIndex(f => '#' + f.id === location.hash);
+    cur = back >= 0 ? back : years.length - 1;
+    doors(false); setPos(cur); light(cur); render(floors[cur]);
+    const id = run; busy = true;
+    setTimeout(() => { if (id === run) doors(true); }, 700);
+    setTimeout(() => { if (id !== run) return; busy = false; const n = next; next = null; if (n !== null) go(n); }, 1650);
+  };
 
-  // 点进亮灯的窗：镜头推进去再跳转；点空房间：灯亮一会儿
-  const root = document.documentElement, main = $('main');
-  $('.house').addEventListener('click', e => {
-    const d = e.target.closest('.dark');
-    if (d) { d.classList.add('on'); setTimeout(() => d.classList.remove('on'), 1600); return; }
-    const a = e.target.closest('a.room,a.tool');
-    if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || calm.matches) return;
-    e.preventDefault();
-    const w = a.querySelector('.pane,.eye').getBoundingClientRect(), m = main.getBoundingClientRect();
-    main.style.transformOrigin = `${w.left + w.width / 2 - m.left}px ${w.top + w.height / 2 - m.top}px`;
-    root.classList.add('go');
-    main.style.transform = `scale(${Math.max(innerWidth / w.width, innerHeight / w.height) * 1.1})`;
-    setTimeout(() => { location.href = a.href; }, 740);
+  keys.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  // 上下滑、滚轮、方向键也能换楼层
+  const turn = d => go((next ?? cur) + d);
+  let y0 = null, x0 = 0, last = 0;
+  main.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
+  main.addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0, dx = e.changedTouches[0].clientX - x0; y0 = null; if (Math.abs(dy) > 60 && Math.abs(dy) > Math.abs(dx) * 1.5) turn(dy > 0 ? 1 : -1); }, { passive: true });
+  main.addEventListener('wheel', e => { if (e.target.closest('#keys') || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY) || busy || Date.now() - last < 900) return; last = Date.now(); turn(e.deltaY < 0 ? 1 : -1); }, { passive: true });
+  addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); turn(e.key === 'ArrowUp' ? 1 : -1); } });
+
+  // 点展品：镜头穿过门走进去
+  view.addEventListener('click', e => {
+    const a = e.target.closest('a.it');
+    if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); root.classList.add('go');
+    const r = a.getBoundingClientRect();
+    if (!calm.matches) { main.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height * .4}px`; main.style.transform = 'scale(3.2)'; }
+    setTimeout(() => { location.href = a.href; }, 860);
   });
-  // 按“返回”回来时，把镜头复位
   addEventListener('pageshow', () => { root.classList.remove('go'); main.style.transform = ''; });
 }
