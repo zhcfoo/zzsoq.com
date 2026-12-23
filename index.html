@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>zzsoq 的小楼</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="zzsoq.com，一栋小楼，每扇亮着灯的窗是一个页面。">
+<meta name="theme-color" content="#2a8fb0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23962f56'/><rect x='8' y='6' width='16' height='20' rx='1' fill='%23ffe07a'/><path d='M16 6v20M8 15h16' stroke='%23962f56' stroke-width='2'/></svg>">
+<link rel="preload" href="home/bungee.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Bungee;src:url(home/bungee.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;
+  --wall:#962f56;--wall-dark:#742044;--wall-light:#b8446c;--trim:#ffd9c7;--ink:#3d1230;
+  --light:#ffe07a;--glass:#3b2a55;
+  --c:max(80px,min(26.5vw,124px,11.4svh))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--ink);overflow-x:clip;
+  font:16px/1.5 "PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+svg{display:block}
+
+/* 天空和远处的城市 */
+.scene{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:clip;
+  background:linear-gradient(#2a8fb0,#86c5c4 38%,#ffd9ab 66%,#ff9f7d 88%)}
+.far{position:absolute;inset:0;width:100%;height:100%}
+main{position:relative;flex:1;display:grid;align-content:end;justify-items:center;padding:20px 16px 0}
+
+/* 楼顶招牌 */
+.house{position:relative;width:max-content}
+.sign{position:relative;margin:0 auto;width:max-content;padding-bottom:calc(var(--c)*.3)}
+h1{position:relative;margin:0;font:400 calc(var(--c)*.74)/1 Bungee,"Arial Black",Impact,sans-serif;color:var(--light);
+  letter-spacing:.02em;text-shadow:1px 1px 0 #d9743f,2px 2px 0 #d9743f,3px 3px 0 #c45b3c,4px 4px 0 #a8453f,5px 5px 0 #a8453f}
+.frame{position:absolute;left:4%;width:92%;bottom:0;height:calc(var(--c)*.52)}
+
+/* 外墙 */
+.wall{position:relative;display:grid;grid-template-columns:repeat(3,var(--c));gap:calc(var(--c)*.13);
+  padding:calc(var(--c)*.38) calc(var(--c)*.17) calc(var(--c)*.2);
+  background:linear-gradient(90deg,var(--wall-light) 0 5px,transparent 5px calc(100% - var(--c)*.12),var(--wall-dark) 0),var(--wall)}
+.wall::before{content:"";position:absolute;left:-10px;right:-10px;top:-6px;height:16px;background:var(--trim);
+  box-shadow:0 5px 0 #d98f8a,0 11px 0 var(--wall-dark)}
+.room,.dark{position:relative;height:calc(var(--c)*1.08);border:0;padding:0;display:block}
+.pane{position:absolute;inset:0;overflow:hidden;border:4px solid var(--trim);background:var(--glass);box-shadow:5px 5px 0 var(--wall-dark)}
+.pane svg{width:100%;height:100%}
+
+/* 没人住的窗 */
+.dark{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dark .in{opacity:0;transition:opacity .25s}
+.dark.on .in{opacity:1}
+.dark::after,.room:not(.big)::after{content:"";position:absolute;left:-3px;right:-3px;bottom:-6px;height:7px;background:var(--trim);box-shadow:4px 4px 0 var(--wall-dark)}
+
+/* 亮灯的窗 */
+.room{color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.big{grid-area:2/2/span 2/span 2;height:auto}
+.big::before{content:"";position:absolute;inset:-22%;background:radial-gradient(closest-side,rgb(255 214 110/.55),transparent);pointer-events:none}
+.big .pane{bottom:calc(var(--c)*.44);border-width:6px;background:var(--light)}
+.plate{position:absolute;left:-7px;right:-7px;bottom:0;height:calc(var(--c)*.46);display:flex;align-items:center;gap:.5em;padding:0 .7em;
+  background:var(--light);box-shadow:6px 6px 0 var(--wall-dark);font-size:clamp(18px,calc(var(--c)*.2),24px);font-weight:700;white-space:nowrap}
+.plate small{font:400 .72em/1 Bungee,sans-serif;color:#a33a3f;padding-top:.1em}
+.plate svg{width:1.1em;height:1.1em;margin-left:auto;flex:none;transition:transform .2s}
+.room:hover .plate svg,.room:focus-visible .plate svg{transform:translateX(4px)}
+.room:hover .plate{background:#fff0b3}
+.room:focus-visible{outline:4px solid #fff;outline-offset:8px}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
+.flame:nth-of-type(2n){animation-duration:.9s}
+.flame:nth-of-type(3n){animation-duration:1.7s}
+@keyframes flick{from{transform:scale(1,.86) rotate(-5deg)}to{transform:scale(.92,1.1) rotate(5deg)}}
+
+/* 一楼和街道 */
+.ground{display:block;width:100%;height:auto}
+footer{position:relative;background:var(--ink);color:#ffe9dc;padding:16px max(20px,5vw) 20px;text-align:center;font-size:15px}
+footer p{margin:0}
+.veil{position:fixed;inset:0;background:#fbf8f4;opacity:0;pointer-events:none;transition:opacity .4s .32s}
+.go main{transition:transform .72s cubic-bezier(.6,0,.85,.35)}
+.go .veil{opacity:1}
+
+@media(min-width:720px){
+  .wall{grid-template-columns:repeat(4,var(--c))}
+  h1{font-size:calc(var(--c)*.98)}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene">
+  <svg class="far" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="410" cy="470" r="74" fill="#fff3cf"/>
+    <g fill="#fff" opacity=".75">
+      <path d="M150 190c10-30 50-34 64-12 22-16 54 0 50 26 26 0 34 28 8 32H128c-30-4-22-44 22-46z"/>
+      <path d="M850 118c8-24 42-28 54-9 18-12 46 0 42 22 22 0 28 22 6 26H832c-24-4-18-36 18-39z"/>
+      <path d="M560 262c6-16 28-18 36-6 12-8 30 0 28 14 14 0 18 14 4 17h-80c-16-2-12-23 12-25z"/>
+    </g>
+    <path fill="#f3a48d" d="M0 800V560h60v-50h70v70h50V470l45-34 45 34v110h60v-60h90v90h70V500h40v-46h16v46h44v120h80V540h70v60h60V480h90v110h50v-70l40-30 40 30v80h70V530h80v270z"/>
+    <path fill="#cf6d7a" d="M0 800V640h90v-60h100v90h50v-50h26v-26h48v26h26v110h80V660h110v60h140v-70h90v40h70V600h110v80h60v-50h100v60h100v110z"/>
+    <g fill="#ffe07a" opacity=".85"><path d="M112 610h14v18h-14zM150 610h14v18h-14zM112 646h14v18h-14zM280 640h12v16h-12zM860 640h14v18h-14zM896 640h14v18h-14zM896 676h14v18h-14zM1060 660h14v18h-14z"/></g>
+  </svg>
+
+  <main>
+    <div class="house">
+      <div class="sign">
+        <svg class="frame" viewBox="0 0 300 60" preserveAspectRatio="none" fill="none" stroke="#5a1a3a" stroke-width="3" aria-hidden="true">
+          <path vector-effect="non-scaling-stroke" d="M0 14h300M0 34h300M10 0v60M80 0v60M150 0v60M220 0v60M290 0v60M10 60l70-46 70 46 70-46 70 46"/>
+        </svg>
+        <h1>zzsoq</h1>
+      </div>
+
+      <!-- 每个页面是一扇窗。加新页面：复制一个 <a class="room">，改链接、图和名字；class 里带 big 的是最显眼的大窗，只放一个。 -->
+      <nav class="wall" aria-label="本站页面">
+        <a class="room big" href="2026/birthday/">
+          <span class="pane" aria-hidden="true">
+            <svg viewBox="0 0 220 190" preserveAspectRatio="xMidYMax slice">
+              <rect width="220" height="190" fill="#ffe59a"/>
+              <circle cx="110" cy="92" r="88" fill="#fff2c4"/>
+              <g transform="translate(0-11)"><path d="M-4 14q58 34 112 18T224 16" fill="none" stroke="#a33a3f" stroke-width="2"/>
+              <path fill="#ef6a6a" d="M14 21l20 7-14 17zM150 27l20-3-6 21z"/>
+              <path fill="#2a8fb0" d="M48 31l20 3-12 18zM184 21l20-4-5 20z"/>
+              <path fill="#f59a4a" d="M82 35l20-1-9 19zM116 32l20-3-7 20z"/></g>
+              <g>
+                <path d="M34 124q4 22-2 46M54 112q-4 30 0 58" fill="none" stroke="#a33a3f" stroke-width="1.5"/>
+                <ellipse cx="32" cy="100" rx="19" ry="24" fill="#ef6a6a"/><path d="M22 90q3-9 10-10" stroke="#ffc0b5" stroke-width="4" stroke-linecap="round" fill="none"/>
+                <ellipse cx="56" cy="86" rx="17" ry="22" fill="#2a8fb0"/><path d="M47 77q3-8 9-9" stroke="#9fd5dc" stroke-width="4" stroke-linecap="round" fill="none"/>
+              </g>
+              <path fill="#c4554f" d="M0 166h220v24H0z"/><path fill="#e07a63" d="M0 160h220v9H0z"/>
+              <!-- 蛋糕 -->
+              <ellipse cx="124" cy="161" rx="56" ry="6" fill="#a33a3f"/>
+              <ellipse cx="124" cy="157" rx="58" ry="6" fill="#fff"/>
+              <path fill="#f7a3ae" d="M80 122h88v34q-44 6-88 0z"/><path fill="#e07d90" d="M146 122h22v34q-10 2-22 3z"/>
+              <path fill="#fff" d="M80 118h88v10q-4 12-11 2-6 14-13 1-6 10-12 0-7 14-14 0-6 10-12 0-7 12-13-1-8 10-13-2z"/>
+              <path fill="#f7a3ae" d="M94 94h60v26H94z"/><path fill="#e07d90" d="M138 94h16v26h-16z"/>
+              <path fill="#fff" d="M94 90h60v9q-4 9-9 1-5 11-11 0-5 9-10 0-6 11-11 0-5 9-10 0-6 7-9-2z"/>
+              <g stroke-width="5" stroke-linecap="round"><path stroke="#2a8fb0" d="M106 88V70"/><path stroke="#ef6a6a" d="M124 88V67"/><path stroke="#f59a4a" d="M142 88V70"/></g>
+              <path class="flame" fill="#ff8a3c" d="M106 48c7 8 7 18 0 18s-7-10 0-18z"/>
+              <path class="flame" fill="#ff8a3c" d="M124 44c8 9 8 20 0 20s-8-11 0-20z"/>
+              <path class="flame" fill="#ff8a3c" d="M142 48c7 8 7 18 0 18s-7-10 0-18z"/>
+              <!-- 花 -->
+              <path d="M198 160V120M198 146l-9-18M199 142l9-16" stroke="#3f8f5a" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path fill="#fff" d="M188 140h20l-3 22h-14z"/><path fill="#e8d3cf" d="M201 140h7l-3 22h-6z"/>
+              <path fill="#ef6a6a" d="M190 108q8 5 8 0 0 5 8 0 2 16-8 16t-8-16z"/><path fill="#f7a3ae" d="M180 118q6 4 7 0 1 4 7 0 1 13-7 13t-7-13z"/><path fill="#f59a4a" d="M203 116q6 4 7 0 1 4 7 0 1 13-7 13t-7-13z"/>
+            </svg>
+          </span>
+          <span class="plate">生日快乐 <small>2026</small>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
+          </span>
+        </a>
+      </nav>
+
+      <svg class="ground" viewBox="0 0 440 104" aria-hidden="true">
+        <path fill="#742044" d="M0 0h440v104H0z"/><path fill="#ffd9c7" d="M-10 0h460v7H-10z"/><path fill="#5a1a3a" d="M0 7h440v5H0z"/>
+        <path fill="#ffd9c7" d="M176 104V56a44 40 0 0 1 88 0v48z"/><path fill="#1f7793" d="M183 104V57a37 34 0 0 1 74 0v47z"/>
+        <path fill="#ffe07a" d="M190 58a30 28 0 0 1 60 0z"/><path stroke="#ffd9c7" stroke-width="4" d="M220 28v76M183 60h74"/>
+        <path fill="#185f77" d="M190 70h22v26h-22zM228 70h22v26h-22z"/><circle cx="214" cy="82" r="2.5" fill="#ffe07a"/><circle cx="226" cy="82" r="2.5" fill="#ffe07a"/>
+        <path fill="#ffe07a" d="M154 44h12l-2 18h-8zM274 44h12l-2 18h-8z"/><path fill="#3d1230" d="M152 40h16v4h-16zM272 40h16v4h-16z"/>
+        <!-- 花箱 -->
+        <g><path fill="#3f8f5a" d="M30 84c-6-22 14-32 24-22 6-16 30-14 34 2 14-8 30 4 24 20z"/><path fill="#2f7349" d="M88 84c10-4 8-14 2-20 12-4 26 6 22 20z"/>
+          <g fill="#ffb0a3"><circle cx="46" cy="70" r="4"/><circle cx="66" cy="62" r="4"/><circle cx="82" cy="74" r="4"/><circle cx="100" cy="72" r="4"/></g>
+          <path fill="#ffd9c7" d="M24 82h94v22H24z"/><path fill="#d98f8a" d="M100 82h18v22h-18z"/></g>
+        <!-- 自行车 -->
+        <g fill="none" stroke="#ffe9dc" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="330" cy="86" r="16"/><circle cx="386" cy="86" r="16"/><path d="M330 86l14-26h30l12 26M344 60l12 26h-26M356 86l18-26-3-10h10M338 54h12M344 60l-2-6"/></g>
+      </svg>
+    </div>
+  </main>
+
+  <footer><p>亮着灯的房间可以进去，新房间会慢慢亮起来。</p></footer>
+</div>
+<div class="veil"></div>
+
+<script>
+{
+  // 空房间的样子：窗帘、盆栽、猫、百叶窗
+  const sash = '<path d="M50 0v116M0 50h100" stroke="#ffd9c7" stroke-width="4"/>';
+  const looks = [
+    '<path fill="#f3a48d" d="M0 0h26q6 60-10 116H0zM100 0H74q-6 60 10 116h16z"/>',
+    '<path fill="#3f8f5a" d="M46 92c-18-6-20-26-14-38 10 6 16 16 16 26 0-16 6-30 18-36 6 18-2 40-16 48z"/><path fill="#ef6a6a" d="M36 90h28l-5 26H41z"/>',
+    '<path fill="#1d1230" d="M30 116c-4-26 6-40 16-44l-2-16 10 7h8l10-7-2 18c8 8 10 26 6 42z"/><path fill="none" stroke="#1d1230" stroke-width="7" stroke-linecap="round" d="M74 112c18 2 18-14 12-24"/><g fill="#ffe07a"><circle cx="53" cy="71" r="2.6"/><circle cx="64" cy="71" r="2.6"/></g>',
+    '<path fill="#e9b9a8" d="M0 0h100v46H0z"/><path stroke="#c88a86" stroke-width="2.5" d="M0 9h100M0 18h100M0 27h100M0 36h100M0 45h100"/>',
+    ''
+  ];
+  const order = [0, 4, 1, 3, 2, 4, 0, 1, 4, 3, 0, 4];
+  const empty = i => `<span class="dark" aria-hidden="true"><span class="pane"><svg viewBox="0 0 100 116" preserveAspectRatio="none">
+    <path fill="#3b2a55" d="M0 0h100v116H0z"/><path fill="#6b4a78" d="M0 70L70 0h30L0 100z"/><path fill="#8a5f86" d="M0 116L100 16v14L14 116z"/>
+    <g class="in"><path fill="#ffe59a" d="M0 0h100v116H0z"/><path fill="#e07a63" d="M0 98h100v18H0z"/><path fill="#d99a5b" d="M30 74h42v30H30z"/><path fill="#b87a42" d="M60 74h12v30H60z"/><path fill="#f3c98a" d="M47 74h8v12h-8z"/></g>
+    ${looks[order[i % order.length]]}${sash}</svg></span></span>`;
+
+  const wall = document.querySelector('.wall');
+  const wide = matchMedia('(min-width:720px)');
+  const fill = () => {
+    wall.querySelectorAll('.dark').forEach(e => e.remove());
+    const cols = wide.matches ? 4 : 3;
+    const used = wall.querySelectorAll('.room').length + 3 * wall.querySelectorAll('.big').length;
+    const rows = Math.max(4, Math.ceil(used / cols) + 1);
+    wall.insertAdjacentHTML('beforeend', Array.from({ length: rows * cols - used }, (_, i) => empty(i)).join(''));
+  };
+  fill();
+  wide.addEventListener('change', fill);
+
+  // 点进亮灯的窗：镜头推进去再跳转；点空房间：灯亮一会儿
+  const root = document.documentElement, main = document.querySelector('main');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)');
+  wall.addEventListener('click', e => {
+    const dark = e.target.closest('.dark');
+    if (dark) { dark.classList.add('on'); setTimeout(() => dark.classList.remove('on'), 1600); return; }
+    const a = e.target.closest('a.room');
+    if (!a || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || calm.matches) return;
+    e.preventDefault();
+    const w = a.querySelector('.pane').getBoundingClientRect(), m = main.getBoundingClientRect();
+    main.style.transformOrigin = `${w.left + w.width / 2 - m.left}px ${w.top + w.height / 2 - m.top}px`;
+    root.classList.add('go');
+    main.style.transform = `scale(${Math.max(innerWidth / w.width, innerHeight / w.height) * 1.1})`;
+    setTimeout(() => { location.href = a.href; }, 740);
+  });
+  // 从别的页面按“返回”回来时，把镜头复位
+  addEventListener('pageshow', () => { root.classList.remove('go'); main.style.transform = ''; });
+}
+</script>
+</body>
+</html>
