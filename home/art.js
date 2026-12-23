@@ -43,3 +43,15 @@ const ART = {
     ], n);
   },
 };
+
+// 阁楼里常用功能的图标，24×24
+const ICON = {
+  calendar: '<path fill="#fff" d="M3 6h18v15H3z"/><path fill="#ef6a6a" d="M3 5h18v5H3z"/><path stroke="#3d1230" stroke-width="2" stroke-linecap="round" d="M8 3v4M16 3v4"/><path fill="#2a8fb0" d="M7 13h4v4H7z"/>',
+  photo: '<path fill="#fff" d="M2 4h20v16H2z"/><path fill="#2a8fb0" d="M4 6h16v12H4z"/><circle cx="16" cy="9.500" r="1.800" fill="#ffe07a"/><path fill="#ef6a6a" d="M4 18l6-7 4 4 2-2 4 5z"/>',
+  music: '<path fill="none" stroke="#a33a3f" stroke-width="2.600" stroke-linejoin="round" d="M9 18V6l11-2v12"/><ellipse cx="6.500" cy="18" rx="3.500" ry="2.800" fill="#a33a3f"/><ellipse cx="17.500" cy="16" rx="3.500" ry="2.800" fill="#a33a3f"/>',
+  message: '<path fill="#2a8fb0" d="M2 4h20v13H12l-6 5v-5H2z"/><path stroke="#fff" stroke-width="2" stroke-linecap="round" d="M6 8.500h12M6 12.500h8"/>',
+  map: '<path fill="#8fd0d0" d="M2 5l7-2 6 2 7-2v16l-7 2-6-2-7 2z"/><path stroke="#fff" stroke-width="1.500" d="M9 3v16M15 5v16"/><path fill="#ef6a6a" d="M12 16c-4-5-4-9 0-9s4 4 0 9z"/>',
+  heart: '<path fill="#ef6a6a" d="M12 21C-2 12 5 2 12 7c7-5 14 5 0 14z"/>',
+  book: '<path fill="#1f7793" d="M2 4c5-1 8 0 10 2 2-2 5-3 10-2v15c-5-1-8 0-10 2-2-2-5-3-10-2z"/><path stroke="#fff" stroke-width="1.500" d="M12 6v15"/>',
+  star: '<path fill="#ef6a6a" d="M12 2l3 6.500 7 .8-5.200 4.800L18.200 21 12 17.500 5.800 21l1.400-6.900L2 9.300l7-.8z"/>',
+};

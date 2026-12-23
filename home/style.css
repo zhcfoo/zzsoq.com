@@ -1,10 +1,9 @@
 @font-face{font-family:Bungee;src:url(bungee.woff2) format("woff2");font-display:swap}
 /* --c 是一扇窗的宽度，整栋楼都按它缩放 */
 :root{color-scheme:light;--trim:#ffd9c7;--ink:#3d1230;--light:#ffe07a;--glass:#3b2a55;
-  --cols:3;--c:max(78px,min(calc((100vw - 44px)/3.6),14.6svh,150px))}
+  --cols:3;--s:52px;--c:max(70px,min(calc((100vw - 44px - var(--s))/3.6),13.2svh,150px))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--ink);color:var(--ink);overflow-x:clip;
   font:16px/1.5 "PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
 svg{display:block}
@@ -14,29 +13,63 @@ svg{display:block}
 .scene{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:clip}
 .far{position:fixed;inset:0;width:100%;height:100%;background:linear-gradient(#2a8fb0,#86c5c4 38%,#ffd9ab 66%,#ff9f7d 88%)}
 main{position:relative;flex:1;display:grid;align-content:end;justify-items:center;padding:20px 16px 0}
-.house{position:relative;width:calc(var(--c)*(var(--cols)*1.13 + .21))}
+.house{position:relative;width:calc(var(--c)*(var(--cols)*1.13 + .21) + var(--s))}
+.body{display:grid;grid-template-columns:minmax(0,1fr) var(--s)}
 
-/* 楼顶招牌 */
-.sign{position:relative;margin:0 auto;width:max-content;padding-bottom:calc(var(--c)*.3)}
-.sign svg{position:absolute;left:4%;width:92%;bottom:0;height:calc(var(--c)*.52)}
-h1{position:relative;margin:0;font:400 calc(var(--c)*.78)/1 Bungee,"Arial Black",Impact,sans-serif;color:var(--light);letter-spacing:.02em;
+/* 三角形阁楼：招牌 + 常用功能 */
+.gable{position:relative;padding-top:calc(var(--c)*.36);display:grid;justify-items:center}
+.roof{position:absolute;left:-10px;width:calc(100% + 20px);top:0;height:100%;overflow:visible}
+.chimney{position:absolute;right:14%;top:26%;width:calc(var(--c)*.36);height:55%;background:linear-gradient(90deg,#b8446c 60%,#8a2a4d 0)}
+.chimney::before{content:"";position:absolute;left:-5px;right:-5px;top:0;height:9px;background:var(--trim)}
+h1{position:relative;margin:0;font:400 calc(var(--c)*.8)/1 Bungee,"Arial Black",Impact,sans-serif;color:var(--light);letter-spacing:.02em;
   text-shadow:1px 1px 0 #d9743f,2px 2px 0 #d9743f,3px 3px 0 #c45b3c,4px 4px 0 #a8453f,5px 5px 0 #a8453f}
+.attic{position:relative;display:flex;justify-content:center;gap:calc(var(--c)*.1);padding:calc(var(--c)*.14) 0 calc(var(--c)*.16)}
+.loft{flex-wrap:wrap;gap:calc(var(--c)*.12) 0;padding:calc(var(--c)*.06) 6px calc(var(--c)*.18);background:#4a1f45}
+.tool{position:relative;display:grid;justify-items:center;width:calc(var(--c)*.9);color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.loft .tool{width:25%}
+.eye{width:calc(var(--c)*.62);aspect-ratio:1;border-radius:50%;border:4px solid var(--trim);background:var(--light);box-shadow:3px 4px 0 #2b0f29;display:grid;place-items:center;overflow:hidden}
+.eye svg{width:58%;height:58%}
+.tool b{position:relative;margin-top:-7px;padding:3px 7px;background:var(--light);box-shadow:3px 3px 0 #2b0f29;font-size:clamp(13px,calc(var(--c)*.15),17px);line-height:1.25;white-space:nowrap}
+a.tool:hover b,a.tool:hover .eye{background:#fff0b3}
+.tool.none .eye{background:linear-gradient(135deg,transparent 38%,#6b4a78 38% 54%,transparent 54% 62%,#6b4a78 62% 68%,transparent 68%),var(--glass)}
+.tool.none .eye::before{content:"";width:100%;height:100%;background:linear-gradient(var(--trim),var(--trim)) 50%/4px 100% no-repeat,linear-gradient(var(--trim),var(--trim)) 50%/100% 4px no-repeat}
 
-/* 屋檐：年份多了以后变成电梯按钮，滚动时留在顶部 */
-.lift{position:sticky;top:0;z-index:3;margin:0 -10px;min-height:16px;background:var(--trim);box-shadow:0 5px 0 #d98f8a,0 10px 0 rgb(61 18 48/.55);
-  display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
-.lift::-webkit-scrollbar{display:none}
-.lift a{flex:none;min-width:44px;height:46px;padding:2px 11px 0;display:grid;place-items:center;font:400 16px/1 Bungee,sans-serif;color:#8a2a4d;text-decoration:none}
-.lift a.zh{position:sticky;left:0;background:#8a2a4d;color:#ffe9dc;font:700 15px/1 inherit;font-family:inherit;padding:0 14px}
-.lift a:hover{background:#fff0e6}.lift a.zh:hover{background:#742044}
-.lift a:focus-visible{outline:3px solid var(--ink);outline-offset:-4px}
+/* 电梯 */
+.shaft{position:relative;overflow:hidden;border:solid var(--trim);border-width:7px 4px 0;
+  background:linear-gradient(90deg,transparent 9px,#6d6a9a 9px 11px,transparent 11px calc(100% - 11px),#6d6a9a calc(100% - 11px) calc(100% - 9px),transparent 0),repeating-linear-gradient(#2d2350 0 34px,#3a2f63 34px 37px)}
+.car{position:absolute;left:0;right:0;top:0;width:100%;padding:0;border:0;background:#f4efe9;color:var(--ink);font:inherit;cursor:pointer;display:grid;transition:transform .45s cubic-bezier(.4,0,.2,1);-webkit-tap-highlight-color:transparent;box-shadow:0 5px 0 rgb(0 0 0/.35)}
+.car::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;margin-left:-1px;height:200vh;background:#c9c4dd}
+.car.ride{transition:none}
+.num{font-family:Bungee,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#1d1230;color:var(--light)}
+.car .num{font-size:13px;line-height:22px;height:22px;text-align:center}
+.cab{position:relative;height:56px;margin:0 3px;overflow:hidden;background:#ffe59a}
+.cab svg{width:100%;height:100%}
+.cab i{position:absolute;top:0;bottom:0;width:50%;background:linear-gradient(90deg,#1f7793,#2a8fb0);transition:transform .28s}
+.cab i:nth-of-type(1){left:0;border-right:1px solid #124f63}.cab i:nth-of-type(2){right:0;border-left:1px solid #124f63}
+.open .cab i:nth-of-type(1){transform:translateX(-86%)}.open .cab i:nth-of-type(2){transform:translateX(86%)}
+.tag{font-size:13px;font-weight:700;line-height:22px;text-align:center}
+.car:hover{background:var(--light)}
+.car:focus-visible{outline:4px solid #ef6a6a;outline-offset:-4px}
+
+/* 电梯里的按钮面板 */
+dialog{border:0;padding:0;background:none;max-width:min(340px,calc(100vw - 32px));width:100%;max-height:calc(100dvh - 32px)}
+dialog::backdrop{background:rgb(40 12 40/.6)}
+.plaque{background:#f4efe9;border:5px solid #c9c0c6;border-radius:18px;padding:16px;display:grid;gap:12px;justify-items:center;color:var(--ink)}
+.plaque .num{margin:0;width:100%;border-radius:8px;text-align:center;font-size:30px;line-height:56px}
+.plaque h2{margin:0;font-size:18px;line-height:1.3}
+.keys{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;overflow-y:auto;max-height:50dvh;padding:3px}
+.keys button,.shut{font:400 16px/1 Bungee,sans-serif;color:var(--ink);background:#fff;border:3px solid #b9adb6;cursor:pointer}
+.keys button{height:54px;border-radius:27px;padding:2px 0 0}
+.keys .top{grid-column:1/-1;font:700 17px/1 "PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:#4a1f45;color:#ffe9dc;border-color:#4a1f45}
+.keys button:hover{border-color:#ef6a6a}
+.keys [aria-current]{background:var(--light);border-color:#e39a2d}
+.shut{font:700 15px/1 "PingFang SC","HarmonyOS Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;height:44px;padding:0 24px;border-radius:22px;background:none}
+.keys button:focus-visible,.shut:focus-visible{outline:3px solid #1f7793;outline-offset:2px}
 
 /* 一层楼 = 一年 */
-.floor{position:relative;padding:calc(var(--c)*.17) calc(var(--c)*.17) calc(var(--c)*.24);scroll-margin-top:52px;
+.floor{position:relative;padding:calc(var(--c)*.17) calc(var(--c)*.17) calc(var(--c)*.24);border-top:7px solid var(--trim);
   background:linear-gradient(90deg,var(--wl) 0 5px,transparent 5px calc(100% - var(--c)*.12),var(--wd) 0),var(--w)}
-.floor+.floor{border-top:7px solid var(--trim)}
 .floor h2{margin:0 0 calc(var(--c)*.1);font:400 calc(var(--c)*.3)/1 Bungee,sans-serif;color:var(--trim);padding-top:.1em}
-.floor:first-child{padding-top:calc(var(--c)*.27)}
 .rooms{display:grid;grid-template-columns:repeat(var(--cols),var(--c));grid-auto-rows:calc(var(--c)*1.08);grid-auto-flow:dense;gap:calc(var(--c)*.13)}
 .room,.dark{position:relative;display:block;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
 .pane{position:absolute;inset:0;overflow:hidden;border:4px solid var(--trim);background:var(--glass);box-shadow:5px 5px 0 var(--wd)}
@@ -60,20 +93,10 @@ h1{position:relative;margin:0;font:400 calc(var(--c)*.78)/1 Bungee,"Arial Black"
 .big .plate svg{display:block;width:1.1em;height:1.1em;flex:none;transition:transform .2s}
 a.room:hover .plate{background:#fff0b3}
 a.big:hover .plate svg,a.big:focus-visible .plate svg{transform:translateX(4px)}
-a.room:focus-visible,.shop:focus-visible{outline:4px solid #fff;outline-offset:6px}
+a.room:focus-visible,a.tool:focus-visible{outline:4px solid #fff;outline-offset:6px}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.3s ease-in-out infinite alternate}
 .flame:nth-of-type(2n){animation-duration:.9s}
 @keyframes flick{from{transform:scale(1,.86) rotate(-5deg)}to{transform:scale(.92,1.1) rotate(5deg)}}
-
-/* 一楼小店 = 不分年份的功能 */
-#shops{border-top:7px solid var(--trim);background:#5f1a39;padding:calc(var(--c)*.17);scroll-margin-top:52px;
-  display:grid;grid-template-columns:repeat(calc(var(--cols) - 1),minmax(0,1fr));gap:calc(var(--c)*.17)}
-.shop{position:relative;height:calc(var(--c)*1.02);background:#1f7793;border:4px solid var(--trim);border-bottom-width:8px;color:var(--ink);text-decoration:none;display:block}
-.shop svg{position:absolute;inset:0;width:100%;height:100%}
-.shop i{position:absolute;left:-10px;right:-10px;top:calc(var(--c)*.3);height:calc(var(--c)*.2);border-radius:0 0 7px 7px;box-shadow:0 4px 0 rgb(61 18 48/.3);
-  background:repeating-linear-gradient(90deg,#ef6a6a 0 14px,#fff3e8 14px 28px)}
-.shop b{position:absolute;left:-10px;right:-10px;top:-8px;height:calc(var(--c)*.4);background:var(--light);display:grid;place-items:center;font-size:clamp(15px,calc(var(--c)*.17),20px);line-height:1.1}
-a.shop:hover b{background:#fff0b3}
 
 .ground{width:100%;height:auto}
 footer{position:relative;background:var(--ink);color:#ffe9dc;padding:16px max(20px,5vw) 20px;text-align:center;font-size:15px}
@@ -82,5 +105,5 @@ footer p{margin:0}
 .go main{transition:transform .72s cubic-bezier(.6,0,.85,.35)}
 .go .veil{opacity:1}
 
-@media(min-width:720px){:root{--cols:4;--c:max(84px,min(14.6svh,150px))}h1{font-size:calc(var(--c)*.98)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(min-width:720px){:root{--cols:4;--s:66px;--c:max(84px,min(12.9svh,150px))}h1{font-size:calc(var(--c)*.96)}.cab{height:72px}.car .num{font-size:16px;line-height:26px;height:26px}.tag{font-size:14px;line-height:25px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#2a8fb0">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23962f56'/><rect x='8' y='6' width='16' height='20' rx='1' fill='%23ffe07a'/><path d='M16 6v20M8 15h16' stroke='%23962f56' stroke-width='2'/></svg>">
 <link rel="preload" href="home/bungee.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/style.css?v=2">
+<link rel="stylesheet" href="home/style.css?v=3">
 </head>
 <body>
 
@@ -23,8 +23,10 @@
      img   想用照片当窗景就写图片地址，代替 art
      big   这一年最重要的页面写 true，窗户会大一号，每年最多一个
 
-   功能（不分年份，开在一楼当小店；一个都没有时不显示）
-     name  店名        path  地址                                  */
+   常用功能（不分年份，放在屋顶阁楼，一打开就能看到）
+     name  名字，最好 5 个字以内
+     path  地址
+     icon  图标，可选：calendar photo music message map heart book star  */
 
 const PAGES = [
   { year: 2026, name: '生日快乐', path: '2026/birthday/', art: 'birthday', big: true },
@@ -48,15 +50,30 @@ const TOOLS = [
 
   <main>
     <div class="house">
-      <div class="sign">
-        <svg viewBox="0 0 300 60" preserveAspectRatio="none" fill="none" stroke="#5a1a3a" stroke-width="3" aria-hidden="true">
-          <path vector-effect="non-scaling-stroke" d="M0 14h300M0 34h300M10 0v60M80 0v60M150 0v60M220 0v60M290 0v60M10 60l70-46 70 46 70-46 70 46"/>
+      <header class="gable">
+        <i class="chimney" aria-hidden="true"></i>
+        <svg class="roof" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#4a1f45" d="M0 50L50 0l50 50z"/><path fill="#3a1537" d="M50 0l50 50H88z"/>
+          <path fill="none" stroke="#ef6a6a" stroke-width="13" vector-effect="non-scaling-stroke" d="M0 50L50 0l50 50"/>
+          <path fill="none" stroke="#ffb0a3" stroke-width="3" vector-effect="non-scaling-stroke" d="M0 48.4L50-1.6"/>
         </svg>
         <h1>zzsoq</h1>
+        <nav class="attic" id="attic" aria-label="常用功能"></nav>
+      </header>
+      <nav class="attic loft" id="loft" aria-label="更多功能" hidden></nav>
+      <div class="body">
+        <div id="floors"></div>
+        <div class="shaft">
+          <button class="car open" id="car" type="button" aria-haspopup="dialog">
+            <span class="num"></span>
+            <span class="cab" aria-hidden="true">
+              <svg viewBox="0 0 44 56" preserveAspectRatio="xMidYMax slice"><path fill="#ffe59a" d="M0 0h44v56H0z"/><path fill="#e07a63" d="M0 48h44v8H0z"/><path fill="#1d1230" d="M13 52c-2-13 3-19 7-21l-1-8 5 3h4l5-3-1 9c4 4 5 12 3 20z"/><path fill="none" stroke="#1d1230" stroke-width="3" stroke-linecap="round" d="M34 50c7 1 7-6 5-10"/><circle cx="24" cy="31" r="1.4" fill="#ffe07a"/><circle cx="29.500" cy="31" r="1.4" fill="#ffe07a"/></svg>
+              <i></i><i></i>
+            </span>
+            <span class="tag">电梯</span>
+          </button>
+        </div>
       </div>
-      <nav class="lift" aria-label="按年份跳转"></nav>
-      <div id="floors"></div>
-      <section id="shops" aria-label="功能" hidden></section>
       <svg class="ground" viewBox="0 0 440 104" aria-hidden="true">
         <path fill="#5f1a39" d="M0 0h440v104H0z"/><path fill="#ffd9c7" d="M0 0h440v7H0z"/><path fill="#45112a" d="M0 7h440v5H0z"/>
         <path fill="#ffd9c7" d="M176 104V56a44 40 0 0 1 88 0v48z"/><path fill="#1f7793" d="M183 104V57a37 34 0 0 1 74 0v47z"/>
@@ -74,8 +91,17 @@ const TOOLS = [
 </div>
 <div class="veil"></div>
 
-<script src="home/art.js?v=2"></script>
-<script src="home/main.js?v=2"></script>
+<dialog id="panel" aria-labelledby="panel-t">
+  <div class="plaque">
+    <p class="num" aria-hidden="true"></p>
+    <h2 id="panel-t">去哪一层？</h2>
+    <div class="keys"></div>
+    <button class="shut" type="button">关门</button>
+  </div>
+</dialog>
+
+<script src="home/art.js?v=3"></script>
+<script src="home/main.js?v=3"></script>
 <script>build(PAGES, TOOLS);</script>
 </body>
 </html>
