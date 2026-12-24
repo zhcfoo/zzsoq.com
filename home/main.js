@@ -46,6 +46,7 @@
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
     portal.setAttribute('aria-label', f.top ? '顶楼，常用功能' : `${f.year} 年`);
     clock();
+    return name;
   };
   const clock = () => {
     const h = $('#hh'), m = $('#mm'), t = new Date();
@@ -62,11 +63,13 @@
     keys.scrollBy({ left: r.left + r.width / 2 - box.left - box.width / 2, top: r.top + r.height / 2 - box.top - box.height / 2, behavior: 'smooth' });
   });
   const travel = (a, b, id) => new Promise(done => {
-    const time = Math.min(3000, 900 + Math.abs(b - a) * 420), t0 = performance.now();
+    const time = Math.min(3000, 900 + Math.abs(b - a) * 420), t0 = performance.now(); let seen = a;
+    SOUND.move(time / 1000);
     const step = t => {
       if (id !== run) return done();
       const k = Math.min(1, Math.max(0, (t - t0) / time)), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
-      setPos(a + (b - a) * e);
+      const p = a + (b - a) * e; setPos(p);
+      if (Math.round(p) !== seen) { seen = Math.round(p); SOUND.tick(); }
       k < 1 ? requestAnimationFrame(step) : done();
     };
     requestAnimationFrame(step);
@@ -76,15 +79,15 @@
     if (busy) { next = i; light(i); return; }
     if (i === cur) return;
     busy = true; const id = run, from = cur;
-    light(i); doors(false); await wait(960); if (id !== run) return;
+    light(i); doors(false); SOUND.close(); await wait(960); if (id !== run) return;
     root.classList.add(i > from ? 'up' : 'down');
     if (!calm.matches) portal.classList.add('jolt');
     await travel(from, i, id); if (id !== run) return;
     portal.classList.remove('jolt'); portal.classList.add('land'); root.classList.remove('up', 'down');
-    cur = i; render(floors[i]);
+    cur = i; const place = render(floors[i]); SOUND.ding(i > from);
     try { history.replaceState(null, '', '#' + floors[i].id); } catch { }
-    await wait(320); if (id !== run) return;
-    doors(true); await wait(900); if (id !== run) return;
+    await wait(480); if (id !== run) return;
+    doors(true); SOUND.open(place); await wait(900); if (id !== run) return;
     portal.classList.remove('land'); busy = false;
     const n = next; next = null; if (n !== null && n !== cur) go(n);
   };
@@ -104,7 +107,7 @@
     setTimeout(() => { if (id !== run) return; busy = false; const n = next; next = null; if (n !== null) go(n); }, 1650);
   };
 
-  keys.addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+  keys.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { SOUND.click(); go(+b.dataset.i); } });
   // 上下滑、滚轮、方向键也能换楼层
   const turn = d => go((next ?? cur) + d);
   let y0 = null, x0 = 0, last = 0;
@@ -117,10 +120,16 @@
   view.addEventListener('click', e => {
     const a = e.target.closest('a.it');
     if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    e.preventDefault(); root.classList.add('go');
+    e.preventDefault(); root.classList.add('go'); SOUND.enter();
     const r = a.getBoundingClientRect();
     if (!calm.matches) { main.style.transformOrigin = `${r.left + r.width / 2}px ${r.top + r.height * .4}px`; main.style.transform = 'scale(3.2)'; }
     setTimeout(() => { location.href = a.href; }, 860);
   });
+  // 声音开关
+  const mute = $('#mute'), face = () => { mute.setAttribute('aria-pressed', SOUND.on); mute.setAttribute('aria-label', SOUND.on ? '关闭声音' : '打开声音'); };
+  mute.addEventListener('click', () => { SOUND.toggle(); face(); }); face();
+  addEventListener('pointerup', SOUND.unlock, { once: true });
+  document.addEventListener('visibilitychange', () => SOUND.sleep(document.hidden));
+
   addEventListener('pageshow', () => { root.classList.remove('go'); main.style.transform = ''; });
 }

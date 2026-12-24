@@ -8,11 +8,11 @@ const tier = (y, w, h, c) => `<path fill="${c}" d="M${110 - w} ${y}v${h}q${w} 14
 const rose = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.300" d="M${x - r * .5} ${y}a${r * .5} ${r * .5} 0 1 1 ${r * .5} ${r * .5}a${r * .3} ${r * .3} 0 1 1-${r * .1}-${r * .6}"/>`;
 const balloon = (x, y, c, s, n) => `<g class="bob" style="animation-delay:${-n}s"><path fill="none" stroke="#b08a4f" d="M${x} ${y + 26}q${s} 50 ${-s / 2} 110"/><ellipse cx="${x}" cy="${y}" rx="20" ry="25" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="20" ry="25" fill="url(#ball)"/><path fill="${c}" d="M${x - 4} ${y + 29}l4-5 4 5z"/></g>`;
 
-const digits = (year, x, y, size) => `<g font-family="Limelight,serif" font-size="${size}" text-anchor="middle" fill="url(#foil)"><text x="${x}" y="${y}" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round">${String(year).slice(-2)}</text><text x="${x}" y="${y}" stroke="#8f6a33" stroke-width=".7">${String(year).slice(-2)}</text></g>`;
+const digits = (year, x, y, size) => `<g font-family="Limelight,serif" font-size="${size}" text-anchor="middle" fill="url(#foil)"><text x="${x}" y="${y}" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round">${year - BORN}</text><text x="${x}" y="${y}" stroke="#8f6a33" stroke-width=".7">${year - BORN}</text></g>`;
 const fire = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cy="8" r="20" fill="url(#glow)"/><path class="flame" fill="#ffb347" d="M0-3q8 10 0 19q-8-9 0-19z"/><path class="flame" fill="#fff3c4" d="M0 5q3 5 0 10q-3-5 0-10z"/></g>`;
 const star = (x, y, r, f = 'url(#foil)') => `<path fill="${f}" d="M${x} ${y - r}l${r * .28} ${r * .62} ${r * .67} ${r * .08}-${r * .5} ${r * .45} ${r * .14} ${r * .67}-${r * .59}-${r * .33}-${r * .59} ${r * .33} ${r * .14}-${r * .67}-${r * .5}-${r * .45} ${r * .67}-${r * .08}z"/>`;
 
-// 生日：每年一个不同的造型。以后每年在这里加一个，没画到的年份轮流用
+// 生日：每年一个不同的造型，蜡烛上的数字是岁数（年份 - BORN）。以后每年在这里加一个，没画到的年份轮流用
 const BIRTHDAY = [
   // 2026 三层蛋糕和气球
   y => shadow(84) + balloon(28, 84, '#f2a9b5', 14, 0) + balloon(52, 48, '#d9b877', 8, 1.200) + balloon(194, 72, '#a9c8e6', -10, 2) + table(186, 78, '#fff', '#d9c3b6')

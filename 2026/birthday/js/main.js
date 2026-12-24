@@ -23,10 +23,10 @@
   const birth = day(S.birthday);
   const lived = Math.max(0, Math.floor((now - birth) / 864e5));
   const bdThisYear = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
-  const bdYear = now - bdThisYear < -183 * 864e5 ? now.getFullYear() - 1 : now.getFullYear();
+  const bdYear = S.year || (now - bdThisYear < -183 * 864e5 ? now.getFullYear() - 1 : now.getFullYear());
   const age = bdYear - birth.getFullYear();
   const together = Math.max(1, Math.floor((now - day(S.togetherSince)) / 864e5) + 1);
-  const lastYear = Math.max(now.getFullYear(), 2004);
+  const lastYear = S.year || Math.max(now.getFullYear(), 2004);
   $('#age-num').textContent = age;
   $('#us-date').textContent = S.togetherSince.replace(/-/g, ' · ');
 

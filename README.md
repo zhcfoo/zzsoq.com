@@ -31,7 +31,9 @@
 ## 每年新的一层
 
 - 场景画在 `home/scenes.js`，在 `YEAR_SCENE` 里登记年份。2026–2030 已画好，没登记的年份会轮流用已有的。
-- 当年的生日展品加在 `home/objects.js` 的 `BIRTHDAY` 里。
+- 当年的生日展品加在 `home/objects.js` 的 `BIRTHDAY` 里。蛋糕上的数字是岁数，用“年份 − `BORN`”算出来。
+- 新一层开门后的声音加在 `home/sound.js` 的 `PLACE` 里，全部现场合成，没有音频文件。
+- 新一年的生日页，把它 `js/config.js` 里的 `year` 写成那一年，岁数就固定不变。
 
 ## 注意
 

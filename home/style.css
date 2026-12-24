@@ -21,6 +21,11 @@ main::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;heig
 h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;text-transform:uppercase;letter-spacing:.12em;text-indent:.12em;
   background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #6b4a1f)}
 
+/* 声音开关 */
+#mute{position:absolute;z-index:4;top:8px;left:8px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:rgb(255 250 243/.8);color:var(--wine);box-shadow:0 0 0 1px #d9b877;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mute .no,#mute[aria-pressed=false] .wv{display:none}#mute[aria-pressed=false] .no{display:inline}#mute[aria-pressed=false]{color:#a08a88}
+#mute:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+
 /* 楼层表盘 */
 #dial{width:var(--d);margin:0 0 17px;overflow:visible;aspect-ratio:2}
 #dial text{font:400 15px Limelight,var(--cn);fill:#8a5b62;text-anchor:middle;transition:fill .2s}
