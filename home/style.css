@@ -23,6 +23,29 @@ main::after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;heig
 h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;text-transform:uppercase;letter-spacing:.12em;text-indent:.12em;
   background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #6b4a1f)}
 
+/* 圣诞彩蛋 */
+#view{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#hearth,.again{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#fire{transform-origin:130px 367px;transition:transform .35s}#fireglow,#embers{transition:opacity .35s}
+#soot,#santa,#flue{pointer-events:none}
+.shelf{pointer-events:none}.shelf .it{pointer-events:auto}.note-card{pointer-events:none}
+.busy-egg .note-card{opacity:0;transition:opacity .3s}
+#santa .arm.r{transform-box:view-box;transform-origin:25px -68px;transition:transform .25s}
+#santa.wave .arm.r{animation:hello .36s ease-in-out infinite alternate}
+@keyframes hello{from{transform:rotate(-118deg)}to{transform:rotate(-150deg)}}
+#present{position:absolute;z-index:2;inset:0;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .4s;background:radial-gradient(circle at 50% 56%,rgb(122 24 40/.88),rgb(38 6 14/.96) 72%)}
+#present.in{opacity:1}
+#present .rays{position:absolute;left:50%;top:60%;width:180%;aspect-ratio:1;margin:-90% 0 0 -90%;opacity:.5;background:repeating-conic-gradient(rgb(255 222 150/.32) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 58%);mask:radial-gradient(circle,#000 8%,transparent 58%);animation:turn 40s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#present p{position:absolute;z-index:3;left:0;right:0;top:11%;margin:0;text-align:center;font:400 calc(var(--u)*11.500)/1.150 "Great Vibes",cursive;color:#ffe9b8;text-shadow:0 2px 0 #7a4a18,0 0 18px rgb(255 210 120/.6)}
+#present .gift{position:absolute;left:50%;top:61%;width:calc(var(--u)*76);max-width:86%;transform:translate(-50%,-50%) scale(.1) rotate(-14deg);opacity:0;transition:transform .7s cubic-bezier(.2,1.400,.4,1),opacity .3s;filter:drop-shadow(0 10px 14px rgb(0 0 0/.4))}
+#present .gift svg{width:100%;height:auto;overflow:visible}#present .gift svg svg{overflow:hidden}
+#present .g2{width:calc(var(--u)*70)}
+#present.one .g1,#present.two .g2{transform:translate(-50%,-50%);opacity:1}
+#present.two .g1{transform:translate(-160%,-50%) scale(.6);opacity:0}
+#present.both .g1{transform:translate(-76%,-40%) scale(.56);opacity:1}#present.both .g2{transform:translate(-19%,-48%) scale(.68);opacity:1}
+#present .glint b{position:absolute;width:5px;height:5px;border-radius:50%;background:#ffe9a6;box-shadow:0 0 8px 2px #ffd97a;animation:tw 2.200s ease-in-out infinite}
+
 /* 节日皮肤挂在门框和门上的装饰 */
 #deck{position:absolute;z-index:5;left:-17px;top:-20px;pointer-events:none}
 #deck svg{overflow:visible}

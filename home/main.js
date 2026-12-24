@@ -55,7 +55,7 @@
     if (row && star) row.scrollLeft = star.offsetLeft + star.offsetWidth / 2 - row.clientWidth / 2;
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
     portal.setAttribute('aria-label', f.top ? '顶楼，常用功能' : `${f.year} 年`);
-    clock(); putCake();
+    clock(); putCake(); SANTA.enter();
     scene = name;
     return name;
   };
@@ -142,6 +142,7 @@
 
   // 点展品：镜头穿过门走进去
   view.addEventListener('click', e => {
+    if (SANTA.click(e)) return;
     const a = e.target.closest('a.it');
     if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); root.classList.add('go'); SOUND.enter();

@@ -79,6 +79,20 @@ const SOUND = (() => {
       air(t + .03, .95, .48, { f: 800, to: 420, q: 1.1, attack: .25, wet: .3 });
       amb = ctx.createGain(); amb.gain.value = 1; amb.connect(out); PLACE[name]?.(t + .55, amb);
     }),
+    // ---- 圣诞彩蛋 ----
+    knock: n => play(t => { tone(t, 150 - n * 6, .16, .4, { to: 70, wet: .4 }); air(t, .3, .35, { type: 'lowpass', f: 900 - n * 60, to: 260, wet: .3 }); if (n > 3) for (let i = 0; i < n; i++) air(t + .1 + i * .07, .08, .1, { type: 'highpass', f: 6500, wet: .6 }); if (n > 4) tone(t + .2, 95, .3, .25, { type: 'sawtooth', to: 80, wet: .6 }); }),
+    land: () => play(t => { air(t, .32, .5, { f: 900, to: 260, attack: .1 }); tone(t + .26, 120, .35, .7, { to: 42 }); air(t + .26, .9, .5, { type: 'lowpass', f: 1400, to: 300, wet: .5 }); for (let i = 0; i < 6; i++) air(t + .3 + i * .06, .1, .14, { type: 'highpass', f: 6000, wet: .7 }); }),
+    steps: () => play(t => [0, .3, .6, .9].forEach((d, i) => { tone(t + d, 140, .1, .3, { to: 70 }); air(t + d, .05, .3, { type: 'lowpass', f: 800 }); air(t + d + .05, .08, .1, { type: 'highpass', f: 6500, wet: .5 }); })),
+    // 呵呵呵：用共振峰合成的低嗓音
+    hoho: () => play(t => [0, .36, .72].forEach((d, i) => {
+      air(t + d, .1, .22, { f: 700, q: .6, attack: .03 });
+      const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(128 - i * 5, t + d + .05); o.frequency.exponentialRampToValueAtTime(92 - i * 4, t + d + .32);
+      [[430, 7, 1], [820, 9, .65], [2500, 10, .09]].forEach(([f, q, v]) => { const b = ctx.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; o.connect(b); b.connect(env(t + d + .05, .3, v * 1.5, .04, null, .35)); }); o.start(t + d + .05); o.stop(t + d + .4);
+    })),
+    gift: i => play(t => { [1047, 1319, 1568, 2093, 2637].forEach((f, k) => box(t + k * .07, f * (i ? 1.122 : 1), .13)); air(t, .8, .16, { type: 'highpass', f: 2000, to: 7000, attack: .5, wet: .6 }); }),
+    // 铃儿响叮当，八音盒版
+    carol: () => play(t => { if (amb) amb.gain.setTargetAtTime(0, t, .2); amb = ctx.createGain(); amb.connect(out); const q = .26; [[0, 659], [1, 659], [2, 659], [4, 659], [5, 659], [6, 659], [8, 659], [9, 784], [10, 523], [11.5, 587], [12, 659], [16, 698], [17, 698], [18, 698], [19.5, 698], [20, 698], [21, 659], [22, 659], [24, 784], [25, 784], [26, 698], [27, 587], [28, 523]].forEach(([b, f]) => box(t + b * q, f * 2, .2, amb)); for (let b = 0; b < 30; b++) air(t + b * q, .07, b % 2 ? .05 : .1, { type: 'highpass', f: 6500, wet: .5, bus: amb }); }),
+    whoosh: () => play(t => { air(t, .5, .6, { f: 300, to: 2200, attack: .1, wet: .5 }); tone(t, 180, .45, .2, { to: 900 }); }),
     enter: () => play(t => { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(t + i * .065, f, .9, .14, { wet: 1 })); air(t, .9, .2, { type: 'highpass', f: 1500, to: 6000, attack: .6, wet: .5 }); }),
     // 第一次点页面时解锁声音；点在场景里就顺便把这一层的声音放出来
     unlock: name => { if (!on || !start()) return; if (name) play(t => { amb = ctx.createGain(); amb.connect(out); PLACE[name]?.(t, amb); }); else if (ctx.state !== 'running') ctx.resume().catch(() => { }); },

@@ -46,6 +46,7 @@
 
 - 预览：`zzsoq.com/?skin=christmas`；看平时的样子：`zzsoq.com/?skin=normal`。
 - 手动固定或关掉：改 `index.html` 里的 `USE_SKIN`。
+- 圣诞皮肤的顶楼藏了一个彩蛋，从壁炉开始，代码在 `home/santa.js`。
 - 画风：和其他楼层一样的插画风，不要写实渲染；颜色用节日本身的颜色（圣诞是红、绿、木头色）。
 - 加新皮肤：按 `home/skins.js` 开头的说明，在 `SKINS` 里加一项。
 
