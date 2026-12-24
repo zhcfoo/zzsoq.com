@@ -63,7 +63,13 @@
   root.dataset.skin = skin.id;
 
   // ---- 开关门和升降 ----
-  const doors = open => { portal.classList.toggle('open', open); root.classList.toggle('opened', open); view.inert = !open; };
+  const doors = open => {
+    if (!open && portal.classList.contains('open')) {
+      portal.classList.add('shutting'); setTimeout(() => portal.classList.remove('shutting'), 1100);
+      setTimeout(() => { root.classList.add('bump'); setTimeout(() => root.classList.remove('bump'), 950); }, 900);   // 两扇门碰上的那一下
+    }
+    portal.classList.toggle('open', open); root.classList.toggle('opened', open); view.inert = !open;
+  };
   const light = i => keys.querySelectorAll('button').forEach(b => {
     if (+b.dataset.i !== i) return b.removeAttribute('aria-current');
     b.setAttribute('aria-current', 'true');
@@ -87,7 +93,7 @@
     if (busy) { next = i; light(i); return; }
     if (i === cur) return;
     busy = true; const id = run, from = cur;
-    light(i); doors(false); SOUND.close(); await wait(960); if (id !== run) return;
+    light(i); doors(false); SOUND.close(); await wait(1120); if (id !== run) return;
     root.classList.add(i > from ? 'up' : 'down');
     if (!calm.matches) portal.classList.add('jolt');
     await travel(from, i, id); if (id !== run) return;

@@ -23,7 +23,7 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
   background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #6b4a1f)}
 
 /* 节日皮肤挂在门框和门上的装饰 */
-#deck{position:absolute;z-index:2;left:-17px;top:-20px;pointer-events:none}
+#deck{position:absolute;z-index:5;left:-17px;top:-20px;pointer-events:none}
 #deck svg{overflow:visible}
 .door svg.deco{position:absolute;inset:0;overflow:hidden}
 [data-skin=christmas] .note-card{bottom:calc(var(--u)*2);padding:6px 14px;font-size:14px}
@@ -42,7 +42,7 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 
 /* 门洞 */
 #gate{position:relative;z-index:1}
-#portal{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:#2a1218;border-radius:4px;
+#portal{position:relative;isolation:isolate;width:var(--w);height:var(--h);overflow:hidden;background:#2a1218;border-radius:4px;
   box-shadow:0 0 0 4px #7a2b3f,0 0 0 6px #fff1cc,0 0 0 15px #c49a5a,0 0 0 17px #8a6330,0 0 0 18px #fff1cc,0 14px 30px 14px rgb(90 30 40/.28)}
 #view{position:absolute;inset:0;overflow:hidden}
 #portal.jolt{animation:jolt .16s linear infinite}
@@ -57,6 +57,24 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 .door svg{width:100%;height:100%}
 .door.r svg{transform:scaleX(-1)}
 .open .door.l{transform:translateX(-96.500%)}.open .door.r{transform:translateX(96.500%)}
+/* 关门：滑到一起，轻轻一顿再合严；门边带一道影子，门后的光跟着暗下去 */
+.door::after{content:"";position:absolute;top:0;bottom:0;width:16px;pointer-events:none;opacity:0;transition:opacity .3s}
+.open .door::after{opacity:1}.shutting .door::after{animation:edge 1.080s linear}
+@keyframes edge{0%,72%{opacity:1}84%,100%{opacity:0}}
+.door.l::after{left:100%;background:linear-gradient(90deg,rgb(30 8 12/.5),transparent)}
+.door.r::after{right:100%;background:linear-gradient(270deg,rgb(30 8 12/.5),transparent)}
+#view::after{content:"";position:absolute;z-index:3;inset:0;background:#1d080d;opacity:.55;pointer-events:none;transition:opacity .85s}
+.open #view::after{opacity:0;visibility:hidden;transition:opacity .85s,visibility 0s .85s}
+.shutting .door.l{animation:shutl 1.080s linear}.shutting .door.r{animation:shutr 1.080s linear}
+@keyframes shutl{0%{transform:translateX(-96.500%);animation-timing-function:cubic-bezier(.55,0,.55,1)}84%{transform:none;animation-timing-function:ease-out}91%{transform:translateX(-1.300%);animation-timing-function:ease-in}100%{transform:none}}
+@keyframes shutr{0%{transform:translateX(96.500%);animation-timing-function:cubic-bezier(.55,0,.55,1)}84%{transform:none;animation-timing-function:ease-out}91%{transform:translateX(1.300%);animation-timing-function:ease-in}100%{transform:none}}
+/* 门一碰上，挂在门框上的装饰晃一晃 */
+.bump #deck svg{animation:bump .7s ease-out}
+.bump #deck .jingle{animation:ring .9s ease-out}
+#deck .jingle{transform-box:fill-box;transform-origin:50% 0}
+@keyframes bump{0%,100%{transform:none}18%{transform:translateY(2.500px)}42%{transform:translateY(-1.500px)}68%{transform:translateY(.8px)}}
+@keyframes ring{0%,100%{transform:none}15%{transform:rotate(16deg)}35%{transform:rotate(-13deg)}55%{transform:rotate(8deg)}76%{transform:rotate(-4deg)}}
+
 /* 门上的小窗：经过楼层时有光扫过 */
 .slit{position:absolute;top:13%;height:21%;width:15%;border-radius:99px;background-color:#33141d;box-shadow:0 0 0 3px #8a6330,0 0 0 5px #fff1cc,inset 0 4px 8px #000a;
   background-image:linear-gradient(transparent 42%,#ffe9b0 50% 78%,transparent 86%);background-size:100% 220px;background-position:0 calc(var(--pos,0)*220px + 96px)}
@@ -149,7 +167,7 @@ a.it:active>svg{transform:scale(.98)}
   .lamp.r{left:calc(50% + var(--w)/2 + 66px);top:15%;height:70px}.lamp.l{left:calc(50% - var(--w)/2 - 100px);top:15%;height:70px}
 }
 /* 系统开了“减弱动态效果”：开关门保留，晃动和装饰动画停掉 */
-@media(prefers-reduced-motion:reduce){#view *,#portal.jolt,#portal.land{animation:none!important}.fall,.meteor,.bfly,.snow{display:none}.sleigh{transform:translate(222px,120px) rotate(-12deg)}.go main{transition:none}}
+@media(prefers-reduced-motion:reduce){#view *,#portal.jolt,#portal.land,.door,.door::after,#deck *{animation:none!important}.fall,.meteor,.bfly,.snow{display:none}.sleigh{transform:translate(222px,120px) rotate(-12deg)}.go main{transition:none}}
 /* 手机横屏：表盘放左边，按钮放右边，门占满高度 */
 @media(max-height:520px) and (min-width:560px){
   :root{--d:150px;--h:calc(100svh - 56px);--w:min(calc(var(--h)*1.050),56vw)}
