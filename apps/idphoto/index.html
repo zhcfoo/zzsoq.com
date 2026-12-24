@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>证件照换底色</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6dcda">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=16) format("woff2");font-weight:600;font-display:swap}
+:root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;--gold:#d9b877;--cn:"Site Serif","Songti SC","Noto Serif SC","STSong","SimSun",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 16px/1.5 var(--cn);background:linear-gradient(180deg,#f8e0dd,#fdf3ec 46%,#fbeee6) fixed;-webkit-tap-highlight-color:transparent}
+button,.btn{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
+[hidden]{display:none!important}
+main{min-height:100svh;max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+header a{justify-self:start;display:flex;align-items:center;gap:5px;min-height:44px;color:var(--wine);text-decoration:none}
+h1{margin:0;font-size:20px}
+/* 相框：没选照片时是一个大按钮，选了以后放照片 */
+#stage{position:relative;display:grid;place-items:center;min-height:300px;border-radius:20px;background:#fffaf4;box-shadow:0 0 0 1px var(--gold),0 10px 26px rgb(120 50 60/.16);overflow:hidden}
+#pick{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;cursor:pointer;text-align:center}
+#pick svg{width:112px;height:auto}#pick b{font-size:18px;color:#fff;background:var(--wine);border-radius:24px;padding:10px 26px}#pick small,.tip{font-size:14px;color:#7d6a64}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#stage:has(#file:focus-visible){outline:3px solid var(--wine);outline-offset:3px}
+#out{display:block;max-width:100%;max-height:min(51svh,560px);border-radius:4px;box-shadow:0 4px 16px rgb(60 30 30/.22);-webkit-touch-callout:default}
+#photo{padding:18px;display:grid;place-items:center}
+#cmp{justify-self:end;min-height:44px;color:var(--wine);font-size:14px;user-select:none;-webkit-user-select:none;touch-action:none}
+#busy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:rgb(255 250 244/.88);text-align:center;padding:20px}
+#bar{width:200px;height:8px;border-radius:4px;background:#f0d9d2;overflow:hidden}#bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--wine);transition:width .2s}
+#bar.wait i{width:36%;animation:slide 1.1s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(178%)}}
+.panel{display:grid;gap:14px}
+#colors{display:flex;justify-content:space-between;gap:6px;border:0;margin:0;padding:0}
+#colors legend{position:absolute;clip-path:inset(50%)}
+#colors label{position:relative;flex:1;display:grid;justify-items:center;gap:6px;font-size:14px;cursor:pointer}
+#colors input{position:absolute;opacity:0;width:48px;height:48px;margin:0;cursor:pointer}
+#colors i{width:48px;height:48px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(59 48 45/.22);transition:box-shadow .15s}
+#colors input:checked+i,#colors .on i{box-shadow:inset 0 0 0 1px rgb(59 48 45/.22),0 0 0 3px #fdf3ec,0 0 0 6px var(--wine)}#colors input:focus-visible+i{outline:3px solid var(--wine);outline-offset:7px}
+#any i{background:var(--c,conic-gradient(#f2a7a7,#f3dd9c,#a9dcb0,#9fd0ea,#c3b1ec,#f2a7a7))}
+.go{display:grid;grid-template-columns:1fr 1.7fr;gap:12px}
+.go>*{min-height:52px;border-radius:26px;display:grid;place-items:center;text-decoration:none;cursor:pointer}
+.go .alt{background:#fffaf4;box-shadow:inset 0 0 0 1px var(--gold);color:var(--wine)}.go .main{background:var(--wine);color:#fff}
+.tip{margin:0;text-align:center}#msg{color:#b02a3a}
+@media (min-width:760px) and (min-height:620px){main{padding-top:26px}}
+@media (max-height:520px){#stage{min-height:220px}main{grid-template-rows:auto auto auto}}
+@media (prefers-reduced-motion:reduce){#bar.wait i{animation-duration:3s}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../../"><svg viewBox="0 0 12 20" width="9" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>主页</a>
+    <h1>证件照换底色</h1>
+    <button id="cmp" type="button" hidden>按住看原图</button>
+  </header>
+
+  <div id="stage">
+    <label id="pick" for="file">
+      <svg viewBox="0 0 112 132" aria-hidden="true"><rect x="2" y="2" width="108" height="128" rx="10" fill="#fff" stroke="#d9b877" stroke-width="2"/><path d="M10 10h46v112H10z" fill="#438edb"/><path d="M56 10h46v112H56z" fill="#d9333f"/><path d="M18 122c2-24 18-32 38-32s36 8 38 32z" fill="#7a2b3f"/><path d="M46 78h20v16q-10 9-20 0z" fill="#f0c3a4"/><circle cx="56" cy="58" r="23" fill="#f7d3b8"/><path d="M32 60c-3-24 10-34 24-34s27 10 24 34c-3-10-8-16-14-19-9 6-22 7-28 6-3 3-5 7-6 13z" fill="#4a322c"/></svg>
+      <b>选一张照片</b><small>正面、人脸清楚的效果最好</small>
+    </label>
+    <input id="file" type="file" accept="image/*">
+    <div id="photo" hidden><img id="out" alt="换好底色的照片"></div>
+    <div id="busy" role="status" hidden><span id="say"></span><div id="bar"><i></i></div></div>
+  </div>
+
+  <div class="panel">
+    <fieldset id="colors" disabled><legend>底色</legend>
+      <label><input type="radio" name="bg" value="#ffffff" data-n="白底" checked><i style="--c:#fff"></i>白</label>
+      <label><input type="radio" name="bg" value="#438edb" data-n="蓝底"><i style="--c:#438edb"></i>蓝</label>
+      <label><input type="radio" name="bg" value="#ff0000" data-n="红底"><i style="--c:#f00"></i>红</label>
+      <label><input type="radio" name="bg" value="#e6e8eb" data-n="灰底"><i style="--c:#e6e8eb"></i>浅灰</label>
+      <label id="any"><input type="color" value="#9fd0ea" aria-label="自己选颜色"><i></i>自选</label>
+    </fieldset>
+    <div class="go" hidden><label class="alt" for="file">换一张</label><a class="main" id="save">保存照片</a></div>
+    <p class="tip" id="msg" role="alert" hidden></p>
+    <p class="tip" id="note">照片只在你的手机上处理，不会上传</p>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s), MAX = 2600;   // 长边最多 2600 像素，够冲印，也不会把手机内存撑爆
+let worker = null, id = 0, person = null, original = '', result = '', bg = '#ffffff', bgName = '白底', drawing = 0;
+
+const say = (t, v) => { $('#busy').hidden = !t; if (!t) return; $('#say').textContent = t; $('#bar').classList.toggle('wait', v == null); $('#bar i').style.width = v == null ? '' : v * 100 + '%'; };
+const fail = t => { say(''); $('#msg').textContent = t; $('#msg').hidden = false; };
+
+const boot = () => {
+  if (worker) return; if (!window.DecompressionStream || !window.WebAssembly) return;
+  worker = new Worker('worker.js?v=1', { type: 'module' }); worker.loaded = false;
+  worker.onerror = () => { worker = null; if (!$('#busy').hidden) fail('这个浏览器打不开抠图功能，换成手机自带的浏览器或 Chrome 试试'); };
+  worker.onmessage = ({ data: m }) => {
+    if (m.type === 'progress') { if (!$('#busy').hidden && !worker.loaded) say('第一次用，正在准备（约 16MB）', m.value); }
+    else if (m.type === 'ready') { worker.loaded = true; if (!$('#busy').hidden) say('正在抠图'); }
+    else if (m.id !== undefined && m.id !== id) return;   // 已经换了另一张
+    else if (m.type === 'error') { if ($('#busy').hidden) return; console.error(m.message); fail(/download|fetch|network/i.test(m.message) ? '没下载下来，看看网络，再选一次照片' : '这张没处理成功，换一张试试'); }
+    else if (m.type === 'done') {
+      if (m.share < .02) return fail('没认出照片里的人，换一张正面清楚的试试');
+      person = document.createElement('canvas'); person.width = m.width; person.height = m.height; person.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(m.pixels), m.width, m.height), 0, 0);
+      paint().then(() => { say(''); $('#photo').hidden = $('#cmp').hidden = $('.go').hidden = false; $('#pick').hidden = true; $('#colors').disabled = false; });
+    }
+  };
+  worker.postMessage({ type: 'warm' });
+};
+
+const paint = async () => {
+  const n = ++drawing, c = document.createElement('canvas'); c.width = person.width; c.height = person.height;
+  const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(person, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); if (n !== drawing) return;
+  if (result) URL.revokeObjectURL(result); result = URL.createObjectURL(blob);
+  $('#out').src = result; const a = $('#save'); a.href = result; a.download = `证件照-${bgName}.jpg`;
+};
+
+const open = async file => {
+  $('#msg').hidden = true; const mine = ++id; boot(); if (!worker) return fail('这个浏览器太旧了，换成手机自带的浏览器或 Chrome 试试');
+  say('正在打开照片'); const url = URL.createObjectURL(file), im = new Image(); im.src = url;
+  try { await im.decode(); } catch { URL.revokeObjectURL(url); return fail('这张照片打不开，换成 JPG 或 PNG 试试'); }
+  if (mine !== id) return URL.revokeObjectURL(url);
+  if (original) URL.revokeObjectURL(original); original = url;
+  const k = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.max(8, Math.round(im.naturalWidth * k)), H = Math.max(8, Math.round(im.naturalHeight * k));
+  const draw = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
+  const s = Math.min(512 / Math.min(W, H), 1024 / Math.max(W, H)), w = Math.max(32, Math.round(W * s / 32) * 32), h = Math.max(32, Math.round(H * s / 32) * 32);
+  const img = draw(W, H), d = draw(w, h).data, rgb = new Float32Array(w * h * 3); for (let i = 0, n = w * h; i < n; i++) for (let c = 0; c < 3; c++) rgb[c * n + i] = d[i * 4 + c] / 127.5 - 1;
+  say(worker.loaded ? '正在抠图' : '正在准备'); worker.postMessage({ type: 'cut', id: mine, img, rgb, w, h }, [img.data.buffer, rgb.buffer]);
+};
+
+$('#file').addEventListener('click', boot);
+$('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); });
+const color = (v, n) => { bg = v; bgName = n; if (person) paint(); };
+$('#colors').addEventListener('change', e => { if (e.target.type === 'radio') { $('#any').classList.remove('on'); color(e.target.value, e.target.dataset.n); } });
+$('#any input').addEventListener('input', e => { document.querySelectorAll('[name=bg]').forEach(r => { r.checked = false; }); $('#any').classList.add('on'); $('#any').style.setProperty('--c', e.target.value); color(e.target.value, '换底'); });
+const peek = on => { $('#out').src = on ? original : result; };
+$('#cmp').addEventListener('pointerdown', e => { e.target.setPointerCapture(e.pointerId); peek(true); });
+for (const t of ['pointerup', 'pointercancel']) $('#cmp').addEventListener(t, () => peek(false));
+$('#cmp').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); peek(true); } }); $('#cmp').addEventListener('keyup', () => peek(false)); $('#cmp').addEventListener('contextmenu', e => e.preventDefault());
+$('#save').addEventListener('click', () => { $('#note').textContent = '没存下来的话，长按上面的照片也能保存'; });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) open(f); });
+</script>
+</body>
+</html>

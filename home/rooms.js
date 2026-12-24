@@ -42,6 +42,7 @@ const APP = {
   photo: { c: ['#ffb27a', '#f0697f'], d: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 5 4"/>' },
   convert: { c: ['#7cc6e6', '#4a86d8'], d: '<path d="M13 3H7a2 2 0 0 0-2 2v5M13 3l5 5M13 3v5h5M18 8v11a2 2 0 0 1-2 2h-3"/><path d="M3 15h7l-2.500-2.500M10 19H3l2.500 2.500"/>' },
   pdf: { c: ['#ff8f7d', '#d9434f'], d: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>' },
+  idphoto: { c: ['#8fd3c6', '#3d978a'], d: '<rect x="4" y="3" width="16" height="18" rx="2.500"/><circle cx="12" cy="10" r="2.800"/><path d="M7 18c.4-3 2.400-4.500 5-4.500s4.600 1.500 5 4.500"/>' },
   music: { c: ['#f79ac0', '#c94f8f'], d: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>' },
   movie: { c: ['#a99be8', '#6a55bd'], d: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' },
   calendar: { c: ['#ffa7a0', '#d95468'], d: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>' },
