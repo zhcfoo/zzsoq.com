@@ -17,10 +17,10 @@
 
 ## 上线
 
-推送到 `claude/happy-fermi-ucfp98` 分支后，`.github/workflows/deploy.yml` 会登录服务器，让 `/var/www/zzsoq.com` 与该分支保持一致，通常一分钟内生效。服务器登录信息存在仓库的 Actions secrets 里。
+推送到 `claude/birthday-tribute-scroll-site-p0jch7` 分支后，`.github/workflows/deploy.yml` 会登录服务器，让 `/var/www/zzsoq.com` 与该分支保持一致，通常一分钟内生效。服务器登录信息存在仓库的 Actions secrets 里。
 
 - 服务器直接从这个公开仓库拉取。仓库改成私有前，要先给服务器配好读取权限，否则部署会失败。
-- 换部署分支时，工作流里的两处分支名都要改。
+- 服务器上的部署密钥只允许执行“拉取这个分支”这一条命令。换部署分支，要先在服务器上改这条限制，再改工作流里的两处分支名。
 - 重装服务器用 `deploy/install.sh`。
 
 ## 加一个新页面
