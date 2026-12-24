@@ -1,7 +1,7 @@
-/* 顶楼的三间房：左边常用工具，中间阁楼，右边过去的装修。还有墙上的小黑板。
+/* 顶楼左右两边：往右滑是常用工具（像手机的应用抽屉），往左滑是过去的装修（像苹果的后台卡片）。还有墙上的小黑板。
    小黑板写什么、有哪些工具，都在 index.html 开头改。 */
 
-// 过去的顶楼，挂在右边房间的墙上。after：这一天过去之后才挂出来；正在用的那套不挂
+// 顶楼用过的样子，从旧到新。after：这一天过去之后才进“过去装修”；正在用的那套总是排第一张
 const PAST = [
   { skin: 'normal', name: '木阁楼' },
   { skin: 'christmas', name: '2026 圣诞', after: '2026-12-26' },
@@ -36,36 +36,51 @@ const DOODLE = {
 };
 const boardBig = skin => `<div class="slate"><div class="face"><svg viewBox="0 0 310 200" preserveAspectRatio="none" fill="none" stroke="#f6f3ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${DOODLE[skin] || DOODLE.normal}</svg><h2>${escText(BOARD.title)}</h2>${boardLines().map(([c, t]) => `<p style="color:${CHALK[c] || CHALK.白}">${escText(t)}</p>`).join('')}</div><div class="ledge"><i></i><i></i><i></i></div></div>`;
 
-// ---------- 左边：工具间 ----------
-SCENES.toolroom = () => `
-  <defs><linearGradient id="tw" x2="0" y2="1"><stop stop-color="#e2b987"/><stop offset="1" stop-color="#c98f5f"/></linearGradient><linearGradient id="tr" x2="0" y2="1"><stop stop-color="#6b3f2c"/><stop offset="1" stop-color="#8a5639"/></linearGradient><linearGradient id="tb" x2="0" y2="1"><stop stop-color="#b57d4e"/><stop offset="1" stop-color="#8f5a34"/></linearGradient></defs>
-  <path fill="url(#tw)" d="M0 0h480v370H0z"/><g stroke="#b07a4c" stroke-opacity=".55" stroke-width="1.500">${times(17, i => `<path d="M${i * 30} 0v366"/>`)}</g>
-  <path fill="url(#tr)" d="M0 0h420L-20 270z"/><g stroke="#4f2c1e" stroke-width="2" stroke-opacity=".7">${times(6, i => `<path d="M${360 - i * 62} 0L-20 ${232 - i * 42}"/>`)}</g><path fill="none" stroke="#a86d45" stroke-width="15" d="M-24 276L440-12"/>
-  <g transform="translate(0 12)"><path fill="#5a3a26" opacity=".25" d="M194 108h232v146H194z"/><rect x="188" y="102" width="232" height="146" rx="3" fill="#a87545"/><rect x="194" y="108" width="220" height="134" fill="#dcb98c"/><g fill="#a87f55">${times(8, r => times(14, c => `<circle cx="${204 + c * 15.500}" cy="${118 + r * 16}" r="1.300"/>`))}</g>
-  <g><path fill="#8a5639" d="M212 142h7v76h-7z"/><path fill="#7d8790" d="M200 126h30q6 0 6 7l-3 11h-33z"/><path fill="#fff" opacity=".35" d="M202 128h28v3h-28z"/>
-    <path fill="#c8ced4" d="M252 126l44 78-10 6-34-60z"/><path fill="none" stroke="#7d8790" stroke-width="1" d="M286 208l-3-6-3 2-3-6-3 2-3-6-3 2-3-6-3 2-3-6-3 2-3-6"/><path fill="#b0452f" d="M246 118h20l6 16-14 12-14-10zm6 6l3 8 6-4z" fill-rule="evenodd"/>
-    <path fill="#8b949c" d="M314 122a13 13 0 0 1 22 0l-7 8h-8zM321 130h8v62h-8zM314 200a13 13 0 0 0 22 0l-7-10h-8z"/>
-    <path fill="#d9a441" d="M352 168h12v42q-6 5-12 0z"/><path fill="#8b949c" d="M356 122h4v46h-4z"/><path fill="#c8202f" d="M382 122h12v34h-12z"/><path fill="#f0dfc8" d="M380 156h16l-2 26q-6 6-12 0z"/><path fill="#e08fb1" d="M381 172h14l-1 10q-6 6-12 0z"/></g></g>
-  <path fill="#7a4a30" d="M0 356h480v14H0z"/><path fill="#b57d58" d="M0 370h480v110H0z"/><g stroke="#8a5639" stroke-width="2">${times(13, i => `<path d="M${240 + (i - 6) * 42} 370L${240 + (i - 6) * 112} 480"/>`)}</g>
-  <ellipse cx="290" cy="396" rx="170" ry="10" fill="#4a1a14" opacity=".28"/><path fill="#7a4a2c" d="M150 312h16v84h-16zM414 312h16v84h-16z"/><path fill="#94613a" d="M178 312h96v58h-96zM306 312h96v58h-96z"/><path fill="none" stroke="#7a4a2c" stroke-width="2" d="M178 341h96M306 341h96"/><g fill="url(#foil)"><circle cx="226" cy="327" r="4"/><circle cx="226" cy="356" r="4"/><circle cx="354" cy="327" r="4"/><circle cx="354" cy="356" r="4"/></g><path fill="url(#tb)" d="M138 296h304v18H138z"/><path fill="#d9a878" d="M138 296h304v5H138z"/>
-  <path fill="#c8202f" d="M322 262h76v34h-76z"/><path fill="url(#round)" d="M322 262h76v34h-76z"/><path fill="none" stroke="#7d8790" stroke-width="5" d="M344 262v-10h32v10"/><path fill="#8e1420" d="M322 274h76v4h-76z"/><path fill="url(#foil)" d="M354 270h12v11h-12z"/>
-  <path fill="#2f7f52" d="M282 270h26v26h-26z"/><path fill="url(#round)" d="M282 270h26v26h-26z"/><path stroke="#d9a441" stroke-width="4" d="M288 270l-3-22"/><path stroke="#c8202f" stroke-width="4" d="M296 270v-26"/><path stroke="#5bb7c4" stroke-width="4" d="M303 270l4-20"/>
-  <path fill="#6b3f2c" d="M172 290h40v6h-40z"/><path fill="none" stroke="#6b3f2c" stroke-width="5" stroke-linejoin="round" d="M192 290l-10-32 26-22"/><circle cx="222" cy="262" r="44" fill="url(#glow)" opacity=".8"/><path fill="#d9a441" d="M200 226l26 6-6 22-28-10z"/><path fill="#fff0b8" d="M226 232l-6 22 8 2q8-10 4-22z"/>
-  <path fill="#e9c79b" d="M240 286q16-10 26 2l-4 8h-24z"/><path fill="none" stroke="#c99a68" stroke-width="2" d="M246 288q7-5 13 1"/>`;
+// ---------- 左边：常用工具，应用抽屉 ----------
+// 图标都是 24×24 的白色线条；c 是底色。工具没写 icon 时用 link
+const APP = {
+  photo: { c: ['#ffb27a', '#f0697f'], d: '<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.500" cy="10" r="1.600"/><path d="M4 17l5-4.500 3.500 3 3-2.500 5 4"/>' },
+  convert: { c: ['#7cc6e6', '#4a86d8'], d: '<path d="M13 3H7a2 2 0 0 0-2 2v5M13 3l5 5M13 3v5h5M18 8v11a2 2 0 0 1-2 2h-3"/><path d="M3 15h7l-2.500-2.500M10 19H3l2.500 2.500"/>' },
+  pdf: { c: ['#ff8f7d', '#d9434f'], d: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4"/>' },
+  music: { c: ['#f79ac0', '#c94f8f'], d: '<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>' },
+  movie: { c: ['#a99be8', '#6a55bd'], d: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>' },
+  calendar: { c: ['#ffa7a0', '#d95468'], d: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8 14h3M8 17h6"/>' },
+  message: { c: ['#8fdcb0', '#3fa878'], d: '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 10h8M8 13h5"/>' },
+  map: { c: ['#a5dba0', '#3f9d8a'], d: '<path d="M12 21c-5-5.500-7-8.500-7-11.500a7 7 0 0 1 14 0c0 3-2 6-7 11.500z"/><circle cx="12" cy="9.500" r="2.500"/>' },
+  heart: { c: ['#ffa3b5', '#d9486b'], d: '<path d="M12 20C5 15.500 3 12 3 8.800A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 9 1.800C21 12 19 15.500 12 20z"/>' },
+  book: { c: ['#f3cf86', '#d39436'], d: '<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>' },
+  weather: { c: ['#9ad4f2', '#5a9fe0'], d: '<circle cx="8.500" cy="8.500" r="3.500"/><path d="M8.500 2.500v1M2.500 8.500h1M4.300 4.300l.7.7M12.700 4.300l-.7.7M10 19h7.500a3.500 3.500 0 0 0 .4-7A5 5 0 0 0 8.500 13.500 2.800 2.800 0 0 0 10 19z"/>' },
+  translate: { c: ['#86d3d6', '#3b8fa8'], d: '<path d="M3 6h9M7.500 4v2M10 6c-.8 4-3.500 7-7 8.500M5 9c1 2.500 3 4.500 6 5.500M12 21l4.500-11L21 21M13.500 17.500h6"/>' },
+  shop: { c: ['#ffc07a', '#e8813a'], d: '<path d="M5 8h14l1 12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/>' },
+  food: { c: ['#ffb38a', '#dd6a4a'], d: '<path d="M7 3v7a2.500 2.500 0 0 1-2.500 0M4.500 3v7M9.500 3v7A2.500 2.500 0 0 1 7 12.500V21M17 3c-2.500 1.500-3 5-3 9h3zm0 9v9"/>' },
+  note: { c: ['#ffe08f', '#e0a63c'], d: '<path d="M5 3h14a1 1 0 0 1 1 1v11l-6 6H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 21v-6h6M8 8h8M8 12h5"/>' },
+  cloud: { c: ['#b6c8f2', '#6f86d6'], d: '<path d="M7 19a4.500 4.500 0 0 1-.6-9A6 6 0 0 1 18 9.500 4.800 4.800 0 0 1 17 19zM12 17v-6M9.500 13L12 10.500l2.500 2.500"/>' },
+  link: { c: ['#d9b8c4', '#a86f88'], d: '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>' },
+};
+const appIcon = (t, i) => {
+  const a = APP[t.icon] || APP.link, out = /^https?:/.test(t.path || '');
+  const inner = `<span style="background:linear-gradient(145deg,${a.c[0]},${a.c[1]})"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${a.d}</svg></span><b>${escText(t.name)}</b>`;
+  return t.path ? `<a class="app" href="${escText(t.path)}"${out ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>` : `<button class="app soon" type="button">${inner}</button>`;
+};
 
-// ---------- 右边：过去的装修 ----------
-SCENES.gallery = () => `
-  <defs><linearGradient id="gw1" x2="0" y2="1"><stop stop-color="#e2b987"/><stop offset="1" stop-color="#c98f5f"/></linearGradient><linearGradient id="gr1" x2="0" y2="1"><stop stop-color="#6b3f2c"/><stop offset="1" stop-color="#8a5639"/></linearGradient></defs>
-  <path fill="url(#gw1)" d="M0 0h480v370H0z"/><g stroke="#b07a4c" stroke-opacity=".55" stroke-width="1.500">${times(17, i => `<path d="M${i * 30} 0v366"/>`)}</g>
-  <path fill="url(#gr1)" d="M480 0H60l440 270z"/><g stroke="#4f2c1e" stroke-width="2" stroke-opacity=".7">${times(6, i => `<path d="M${120 + i * 62} 0L500 ${232 - i * 42}"/>`)}</g><path fill="none" stroke="#a86d45" stroke-width="15" d="M504 276L40-12"/>
-  <path fill="#7a4a30" d="M0 356h480v14H0z"/><path fill="#b57d58" d="M0 370h480v110H0z"/><g stroke="#8a5639" stroke-width="2">${times(13, i => `<path d="M${240 + (i - 6) * 42} 370L${240 + (i - 6) * 112} 480"/>`)}</g>
-  <ellipse cx="240" cy="436" rx="130" ry="10" fill="#4a1a14" opacity=".28"/><path fill="#7a4a2c" d="M146 402h12v34h-12zM322 402h12v34h-12z"/><path fill="#8a1428" d="M134 384q106-14 212 0v16H134z"/><path fill="#b52a40" d="M134 384q106-14 212 0v6q-106-12-212 0z"/><path fill="#94613a" d="M130 398h220v8H130z"/><g fill="url(#foil)">${times(9, i => `<circle cx="${146 + i * 23.500}" cy="399" r="1.800"/>`)}</g>
-  <path fill="#c9724a" d="M52 392h40l-6 46H58z"/><path fill="#e08e63" d="M48 386h48v9H48z"/><path fill="#3f8a5a" d="M72 388C44 372 40 330 48 306 68 322 74 350 74 372 74 340 86 312 104 298 112 330 100 372 76 388z"/><path fill="none" stroke="#b9e0b4" stroke-opacity=".6" stroke-width="1.500" d="M72 386Q58 350 50 312M76 386Q92 346 102 304"/>`;
+// ---------- 右边：过去装修，半重叠的后台卡片 ----------
+const cardArt = (skin, i) => { const sk = SKINS[skin], name = sk.scenes?.attic || 'attic'; return `<svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scoped(SCENES[name]().replace('{{banner}}', () => sk.banner?.() || '').replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y)), `p${i}-`)}</svg>`; };
 
-const chev = d => `<svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="#7a2b3f" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d > 0 ? 'M4 1.500L8.500 6 4 10.500' : 'M8 1.500L3.500 6 8 10.500'}"/></svg>`;
+const chev = d => `<svg viewBox="0 0 12 12" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d > 0 ? 'M4 1.500L8.500 6 4 10.500' : 'M8 1.500L3.500 6 8 10.500'}"/></svg>`;
 
 const ROOMS = {
-  tools: (tools, item) => `<div class="pane-room tools" aria-label="常用工具"><svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES.toolroom()}</svg><h2 class="sign-t">常用工具</h2>${tools.length ? `<div class="row shelf${tools.length === 4 || tools.length > 6 ? ' four' : ''}">${tools.map(t => item(t)).join('')}</div>` : '<p class="note-card">工具还在准备，先空着</p>'}<button class="side r" type="button" data-room="1">阁楼${chev(1)}</button></div>`,
-  past: list => `<div class="pane-room past" aria-label="过去装修"><svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES.gallery()}</svg><h2 class="sign-t">过去装修</h2><div class="frames${list.length < 2 ? ' few' : ''}">${list.map((p, i) => { const sk = SKINS[p.skin], name = sk.scenes?.attic || 'attic'; return `<button class="frame" type="button" data-past="${p.skin}"><span><svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${scoped(SCENES[name]().replace('{{banner}}', () => sk.banner?.() || '').replace(/\{\{board[^}]*\}\}/, ''), `p${i}-`)}</svg></span><b>${escText(p.name)}</b></button>`; }).join('')}${times(Math.max(0, 3 - list.length), () => '<span class="frame none"><span></span><b>以后挂这里</b></span>')}</div><button class="side l" type="button" data-room="1">${chev(-1)}阁楼</button></div>`,
-  list: skin => { const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return PAST.filter(p => p.skin !== skin && (!p.after || today > p.after)); },
+  tools: tools => `<div class="pane-room drawer" aria-label="常用工具"><header><h2>常用工具</h2><button type="button" data-room="1">阁楼${chev(1)}</button></header><div class="apps">${tools.map(appIcon).join('')}</div><p class="toast" role="status"></p></div>`,
+  // 第一张是现在这套，往后越来越旧
+  list: now => { const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; return [PAST.find(p => p.skin === now) || { skin: now, name: '现在' }, ...PAST.filter(p => p.skin !== now && (!p.after || today > p.after)).reverse()]; },
+  past: (list, seeing) => `<div class="pane-room switcher" aria-label="过去装修"><header><button type="button" data-room="1">${chev(-1)}阁楼</button><h2>过去装修</h2></header><div class="pile"><div class="stage">${list.map((p, i) => `<button class="card" type="button" data-past="${p.skin}" style="z-index:${50 - i}"><em><i>${cardArt(p.skin, 'i' + i)}</i>${escText(p.name)}${i === 0 ? '<u>现在</u>' : p.skin === seeing ? '<u>正在看</u>' : ''}</em><span>${cardArt(p.skin, i)}</span></button>`).join('')}</div><div class="track" style="width:calc(100% + ${(list.length - 1) * 60}%)">${list.map((_, i) => `<s style="left:${i * 60}cqw"></s>`).join('')}</div></div></div>`,
+  // 卡片跟着滑动的位置排：前面的往左滑走，后面的露出右半边
+  wire(view) {
+    const pile = view.querySelector('.pile'); if (!pile) return;
+    const cards = [...pile.querySelectorAll('.card')];
+    const lay = () => { const w = pile.clientWidth, step = w * .6, p = pile.scrollLeft / step, cw = cards[0].offsetWidth; let edge = -1e4; cards.forEach((c, i) => { const d = i - p, x = d >= 0 ? cw * .56 * d / (1 + d * .12) : cw * 1.12 * d, s = d >= 0 ? 1 - Math.min(.24, d * .075) : 1; c.style.transform = `translate(${x.toFixed(1)}px,0) scale(${s.toFixed(3)})`; c.style.setProperty('--dim', Math.min(.34, Math.max(0, d) * .16).toFixed(2)); c.style.opacity = d < -1.4 ? 0 : 1;
+      // 名字跟着露出来的那一截走，不和前一张的叠在一起
+      const tag = c.firstElementChild, off = Math.max(0, (edge - x) / s); tag.style.transform = `translateX(${off.toFixed(1)}px)`; tag.style.width = `${Math.max(0, cw - off).toFixed(1)}px`; tag.style.opacity = d > 2.4 ? 0 : 1; edge = x + cw * s; }); };
+    pile.addEventListener('scroll', () => requestAnimationFrame(lay), { passive: true }); lay();
+  },
+  toast(view, text) { const t = view.querySelector('.toast'); if (!t) return; t.textContent = text; t.classList.add('on'); clearTimeout(t.off); t.off = setTimeout(() => t.classList.remove('on'), 1800); },
 };

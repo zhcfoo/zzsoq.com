@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f3cfcd">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%237a2b3f'/><path d='M7 27V7h18v20z' fill='%23e6cc93'/><path d='M16 7v20' stroke='%237a2b3f' stroke-width='2'/><path d='M9 17l5-5v10zM23 17l-5-5v10z' fill='%239c7338'/></svg>">
 <link rel="preload" href="home/limelight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/style.css?v=12">
+<link rel="stylesheet" href="home/style.css?v=13">
 </head>
 <body>
 
@@ -22,7 +22,11 @@
      art   展品：birthday photo music map calendar message book movie travel newyear gift
      big   这一年的主角写 true，每年一个
 
-   常用工具：放在顶楼左边的工具间（在顶楼往右滑），字段一样，不写 year   */
+   常用工具：在顶楼往右滑，像手机的应用抽屉
+     name  名字，最好 5 个字以内
+     path  网址，外面的网站写完整的 https://…；还没有就不写，会显示成灰色
+     icon  图标：photo convert pdf music movie calendar message map heart book
+           weather translate shop food note cloud link   */
 
 const USE_SKIN = 'auto';   // 节日皮肤：auto 按日期自动换；normal 永远用平时的样子；也可以写皮肤名，如 christmas（见 home/skins.js）
 const BORN = 2003;   // 生日蛋糕上的岁数 = 年份 - 这个数
@@ -41,6 +45,8 @@ const PAGES = [
 ];
 
 const TOOLS = [
+  { name: '相册', icon: 'photo' },
+  { name: '文件转换', icon: 'convert' },
 ];
 </script>
 
@@ -89,13 +95,13 @@ const TOOLS = [
   <path fill="#7a2b3f" stroke="#fff1cc" stroke-width="2" d="M200 244a16 16 0 0 0 0 32z"/>
 </symbol></svg>
 
-<script src="home/sound.js?v=12"></script>
-<script src="home/objects.js?v=12"></script>
-<script src="home/scenes.js?v=12"></script>
-<script src="home/skins.js?v=12"></script>
-<script src="home/rooms.js?v=12"></script>
-<script src="home/santa.js?v=12"></script>
-<script src="home/main.js?v=12"></script>
+<script src="home/sound.js?v=13"></script>
+<script src="home/objects.js?v=13"></script>
+<script src="home/scenes.js?v=13"></script>
+<script src="home/skins.js?v=13"></script>
+<script src="home/rooms.js?v=13"></script>
+<script src="home/santa.js?v=13"></script>
+<script src="home/main.js?v=13"></script>
 <script>build(PAGES, TOOLS);</script>
 </body>
 </html>

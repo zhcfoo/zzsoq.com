@@ -51,8 +51,8 @@
     const pic = `<svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(look.banner?.(skin.md))).replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y))}</svg>`;
     if (f.top) {
       const old = past && PAST.find(p => p.skin === past);
-      view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items, item)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(past || skin.id))}</div>`;
-      const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth; let at = 1;
+      view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(skin.id), past)}</div>`;
+      const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth; ROOMS.wire(view); let at = 1;
       rooms.addEventListener('scroll', () => { const k = Math.round(rooms.scrollLeft / rooms.clientWidth); if (k !== at) { at = k; SOUND.tick(); portal.setAttribute('aria-label', ['顶楼，常用工具', '顶楼', '顶楼，过去装修'][k]); } }, { passive: true });
     } else view.innerHTML = pic + `<div class="row">${list.map(p => item(p, f.year)).join('')}</div>`;
     const row = f.top ? null : view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
@@ -163,6 +163,7 @@
     const move = e.target.closest('[data-room]'), old = e.target.closest('[data-past]');
     if (move) return slide(+move.dataset.room);
     if (old || e.target.closest('[data-now]')) { past = old ? old.dataset.past : null; if (past === skin.id) past = null; SOUND.gift(0); render(floors[cur]); return; }
+    if (e.target.closest('.app')) { SOUND.click(); if (e.target.closest('.soon')) ROOMS.toast(view, '这个还没放链接'); return; }
     if (e.target.closest('.attic #board')) return openBoard();
     const a = e.target.closest('a.it');
     if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
