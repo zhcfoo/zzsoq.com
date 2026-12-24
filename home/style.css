@@ -100,9 +100,16 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 [data-skin=christmas] .note-card{bottom:calc(var(--u)*2);padding:6px 14px;font-size:14px}
 
 /* 声音开关 */
-#mute{position:absolute;z-index:4;top:8px;left:8px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:rgb(255 250 243/.8);color:var(--wine);box-shadow:0 0 0 1px #d9b877;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mute,#fresh{position:absolute;z-index:6;top:8px;left:8px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:rgb(255 250 243/.8);color:var(--wine);box-shadow:0 0 0 1px #d9b877;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mute .no,#mute[aria-pressed=false] .wv{display:none}#mute[aria-pressed=false] .no{display:inline}#mute[aria-pressed=false]{color:#a08a88}
-#mute:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+#mute:focus-visible,#fresh:focus-visible,#newver button:focus-visible{outline:3px solid var(--wine);outline-offset:2px}
+/* 刷新按钮；有新版本时亮一个红点，下面弹出提示 */
+#fresh{left:auto;right:8px}#fresh svg{transition:transform .35s ease-in}#fresh.spin svg{transform:rotate(360deg)}
+#fresh.new::after{content:"";position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#d9333f;border:2px solid #fffaf3}
+#newver{position:absolute;z-index:6;top:60px;right:8px;display:flex;border-radius:22px;background:var(--wine);color:#fff;box-shadow:0 0 0 1px #d9b877,0 8px 20px rgb(60 14 28/.4);opacity:0;transform:translateY(-8px);transition:opacity .3s,transform .3s}
+#newver[hidden]{display:none}#newver.in{opacity:1;transform:none}
+#newver::before{content:"";position:absolute;right:15px;top:-6px;width:13px;height:13px;background:var(--wine);transform:rotate(45deg);box-shadow:-1px -1px 0 #d9b877}
+#newver button{position:relative;min-height:44px;padding:0 4px 0 17px;border:0;border-radius:22px;background:none;color:inherit;font:600 15px/1 var(--cn);cursor:pointer;-webkit-tap-highlight-color:transparent}#newver [data-later]{min-width:42px;padding:0 6px 0 4px;display:grid;place-items:center;opacity:.8}
 
 /* 楼层表盘 */
 #dial{width:var(--d);margin:0 0 17px;overflow:visible;aspect-ratio:2}

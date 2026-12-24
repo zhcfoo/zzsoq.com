@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f3cfcd">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%237a2b3f'/><path d='M7 27V7h18v20z' fill='%23e6cc93'/><path d='M16 7v20' stroke='%237a2b3f' stroke-width='2'/><path d='M9 17l5-5v10zM23 17l-5-5v10z' fill='%239c7338'/></svg>">
 <link rel="preload" href="home/limelight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/style.css?v=14">
+<link rel="stylesheet" href="home/style.css?v=15">
 </head>
 <body>
 
@@ -62,6 +62,8 @@ const TOOLS = [
 
 <main>
   <button id="mute" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z"/><path class="wv" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="no" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  <button id="fresh" type="button" aria-label="刷新网页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400"/><path d="M19.800 3.500v4.300h-4.300"/></svg></button>
+  <div id="newver" role="status" hidden><button type="button">有新版本，点这里刷新</button><button type="button" data-later aria-label="以后再说"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>
   <h1>zzsoq</h1>
   <svg id="dial" viewBox="0 0 300 150" aria-hidden="true"></svg>
 
@@ -95,13 +97,14 @@ const TOOLS = [
   <path fill="#7a2b3f" stroke="#fff1cc" stroke-width="2" d="M200 244a16 16 0 0 0 0 32z"/>
 </symbol></svg>
 
-<script src="home/sound.js?v=14"></script>
-<script src="home/objects.js?v=14"></script>
-<script src="home/scenes.js?v=14"></script>
-<script src="home/skins.js?v=14"></script>
-<script src="home/rooms.js?v=14"></script>
-<script src="home/santa.js?v=14"></script>
-<script src="home/main.js?v=14"></script>
+<script src="home/sound.js?v=15"></script>
+<script src="home/objects.js?v=15"></script>
+<script src="home/scenes.js?v=15"></script>
+<script src="home/skins.js?v=15"></script>
+<script src="home/rooms.js?v=15"></script>
+<script src="home/santa.js?v=15"></script>
+<script src="home/main.js?v=15"></script>
 <script>build(PAGES, TOOLS);</script>
+<script src="home/update.js?v=15"></script>
 </body>
 </html>
