@@ -68,10 +68,10 @@ h1{margin:0;font-size:20px}
 
   <div class="panel">
     <fieldset id="colors" disabled><legend>底色</legend>
-      <label><input type="radio" name="bg" value="#ffffff" data-n="白底" checked><i style="--c:#fff"></i>白</label>
-      <label><input type="radio" name="bg" value="#438edb" data-n="蓝底"><i style="--c:#438edb"></i>蓝</label>
-      <label><input type="radio" name="bg" value="#ff0000" data-n="红底"><i style="--c:#f00"></i>红</label>
-      <label><input type="radio" name="bg" value="#e6e8eb" data-n="灰底"><i style="--c:#e6e8eb"></i>浅灰</label>
+      <label><input type="radio" name="bg" value="#ffffff" data-n="white" checked><i style="--c:#fff"></i>白</label>
+      <label><input type="radio" name="bg" value="#438edb" data-n="blue"><i style="--c:#438edb"></i>蓝</label>
+      <label><input type="radio" name="bg" value="#ff0000" data-n="red"><i style="--c:#f00"></i>红</label>
+      <label><input type="radio" name="bg" value="#e6e8eb" data-n="gray"><i style="--c:#e6e8eb"></i>浅灰</label>
       <label id="any"><input type="color" value="#9fd0ea" aria-label="自己选颜色"><i></i>自选</label>
     </fieldset>
     <div class="go" hidden><label class="alt" for="file">换一张</label><a class="main" id="save">保存照片</a></div>
@@ -81,7 +81,7 @@ h1{margin:0;font-size:20px}
 </main>
 <script>
 const $ = s => document.querySelector(s), MAX = 2600;   // 长边最多 2600 像素，够冲印，也不会把手机内存撑爆
-let worker = null, id = 0, person = null, original = '', result = '', bg = '#ffffff', bgName = '白底', drawing = 0;
+let worker = null, id = 0, person = null, original = '', result = '', bg = '#ffffff', bgName = 'white', drawing = 0;
 
 const say = (t, v) => { $('#busy').hidden = !t; if (!t) return; $('#say').textContent = t; $('#bar').classList.toggle('wait', v == null); $('#bar i').style.width = v == null ? '' : v * 100 + '%'; };
 const fail = t => { say(''); $('#msg').textContent = t; $('#msg').hidden = false; };
@@ -109,7 +109,7 @@ const paint = async () => {
   const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(person, 0, 0);
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); if (n !== drawing) return;
   if (result) URL.revokeObjectURL(result); result = URL.createObjectURL(blob);
-  $('#out').src = result; const a = $('#save'); a.href = result; a.download = `证件照-${bgName}.jpg`;
+  $('#out').src = result; const a = $('#save'); a.href = result; a.download = `idphoto-${bgName}.jpg`;   // 用英文名：中文名在有些浏览器里会丢掉 .jpg
 };
 
 const open = async file => {
@@ -129,7 +129,7 @@ $('#file').addEventListener('click', boot);
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); });
 const color = (v, n) => { bg = v; bgName = n; if (person) paint(); };
 $('#colors').addEventListener('change', e => { if (e.target.type === 'radio') { $('#any').classList.remove('on'); color(e.target.value, e.target.dataset.n); } });
-$('#any input').addEventListener('input', e => { document.querySelectorAll('[name=bg]').forEach(r => { r.checked = false; }); $('#any').classList.add('on'); $('#any').style.setProperty('--c', e.target.value); color(e.target.value, '换底'); });
+$('#any input').addEventListener('input', e => { document.querySelectorAll('[name=bg]').forEach(r => { r.checked = false; }); $('#any').classList.add('on'); $('#any').style.setProperty('--c', e.target.value); color(e.target.value, 'color'); });
 const peek = on => { $('#out').src = on ? original : result; };
 $('#cmp').addEventListener('pointerdown', e => { e.target.setPointerCapture(e.pointerId); peek(true); });
 for (const t of ['pointerup', 'pointercancel']) $('#cmp').addEventListener(t, () => peek(false));
