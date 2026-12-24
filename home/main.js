@@ -39,7 +39,7 @@
     const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
     const list = big.length ? [...rest.slice(0, half), ...big, ...rest.slice(half)] : rest;
     view.innerHTML = `<svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]()}</svg>`
-      + (list.length ? `<div class="row${f.top ? ` shelf${list.length === 4 || list.length > 6 ? ' four' : ''}` : ''}">${list.map(p => item(p, f.year)).join('')}</div>` : '<p class="note-card">常用功能以后放这里</p>');
+      + (list.length ? `<div class="row${f.top ? ` shelf${list.length === 4 || list.length > 6 ? ' four' : ''}` : ''}">${list.map(p => item(p, f.year)).join('')}</div>` : '<p class="note-card">按年份，去那一年看看</p>');
     view.classList.toggle('full', !!f.top && list.length > 4);
     const row = view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
     if (row && star) row.scrollLeft = star.offsetLeft + star.offsetWidth / 2 - row.clientWidth / 2;
@@ -97,7 +97,7 @@
     keys.innerHTML = floors.map((f, i) => `<button type="button" data-i="${i}" class="${f.top ? 'cn' : ''}">${f.top ? '顶楼' : f.year}</button>`).reverse().join('');
     drawDial();
     const back = floors.findIndex(f => '#' + f.id === location.hash);
-    cur = back >= 0 ? back : years.length - 1;
+    cur = back >= 0 ? back : floors.length - 1;   // 默认停在顶楼；从页面返回时停在原来那层
     doors(false); setPos(cur); light(cur); render(floors[cur]);
     const id = run; busy = true;
     setTimeout(() => { if (id === run) doors(true); }, 700);
