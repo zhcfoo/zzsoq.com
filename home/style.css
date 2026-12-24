@@ -1,5 +1,6 @@
 @font-face{font-family:Limelight;src:url(limelight.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Site Serif";src:url(serif-sc.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(great-vibes.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;
   --foil:linear-gradient(105deg,#9c7338 0%,#d9b877 16%,#fff4d9 28%,#c99e5f 40%,#8f6a33 52%,#e6cc93 66%,#fff6df 76%,#b8925a 88%,#9c7338 100%);
   --cn:"Site Serif","Songti SC","Noto Serif SC","STSong","SimSun",serif;
@@ -25,7 +26,7 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 #deck{position:absolute;z-index:2;left:-17px;top:-20px;pointer-events:none}
 #deck svg{overflow:visible}
 .door svg.deco{position:absolute;inset:0;overflow:hidden}
-[data-skin=christmas] .note-card{bottom:calc(var(--u)*2)}
+[data-skin=christmas] .note-card{bottom:calc(var(--u)*2);padding:6px 14px;font-size:14px}
 
 /* 声音开关 */
 #mute{position:absolute;z-index:4;top:8px;left:8px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:rgb(255 250 243/.8);color:var(--wine);box-shadow:0 0 0 1px #d9b877;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -133,7 +134,7 @@ a.it:active>svg{transform:scale(.98)}
 .snow circle{animation:snow var(--t) linear var(--d) infinite}
 @keyframes snow{from{transform:translate(var(--x),76px)}to{transform:translate(calc(var(--x) + 8px),194px)}}
 .sleigh{animation:sleigh 16s linear infinite}
-@keyframes sleigh{0%,45%{transform:translate(170px,148px) rotate(-14deg)}85%,100%{transform:translate(310px,92px) rotate(-14deg)}}
+@keyframes sleigh{0%,30%{transform:translate(168px,140px) rotate(-12deg)}80%,100%{transform:translate(304px,92px) rotate(-12deg)}}
 .wave{animation:wave 3.600s linear var(--d) infinite}
 .sail{transform-box:fill-box;transform-origin:50% 100%;animation:sail 5s ease-in-out infinite alternate}.sail.b{animation-duration:7s}
 .tw{animation:tw 2.800s ease-in-out var(--d,0s) infinite}
@@ -148,7 +149,7 @@ a.it:active>svg{transform:scale(.98)}
   .lamp.r{left:calc(50% + var(--w)/2 + 66px);top:15%;height:70px}.lamp.l{left:calc(50% - var(--w)/2 - 100px);top:15%;height:70px}
 }
 /* 系统开了“减弱动态效果”：开关门保留，晃动和装饰动画停掉 */
-@media(prefers-reduced-motion:reduce){#view *,#portal.jolt,#portal.land{animation:none!important}.fall,.meteor,.bfly,.snow{display:none}.sleigh{transform:translate(206px,136px) rotate(-14deg)}.go main{transition:none}}
+@media(prefers-reduced-motion:reduce){#view *,#portal.jolt,#portal.land{animation:none!important}.fall,.meteor,.bfly,.snow{display:none}.sleigh{transform:translate(222px,120px) rotate(-12deg)}.go main{transition:none}}
 /* 手机横屏：表盘放左边，按钮放右边，门占满高度 */
 @media(max-height:520px) and (min-width:560px){
   :root{--d:150px;--h:calc(100svh - 56px);--w:min(calc(var(--h)*1.050),56vw)}
