@@ -94,6 +94,7 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 
 /* 节日皮肤挂在门框和门上的装饰 */
 #deck{position:absolute;z-index:5;left:-17px;top:-20px;pointer-events:none}
+#deck{transition:opacity .25s}#deck.swap{opacity:0}
 #deck svg{overflow:visible}
 .door svg.deco{position:absolute;inset:0;overflow:hidden}
 [data-skin=christmas] .note-card{bottom:calc(var(--u)*2);padding:6px 14px;font-size:14px}

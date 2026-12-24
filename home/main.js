@@ -6,8 +6,8 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="#7a2b3f" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
 
-  const skin = pickSkin();
-  let floors = [], cur = -1, busy = false, next = null, run = 0, scene = '', past = null;   // past：正在看哪一套过去的装修
+  const today = pickSkin(); let skin = today;   // today：按日期该用的皮肤；skin：现在穿着的，翻看过去装修时会不同
+  let floors = [], cur = -1, busy = false, next = null, run = 0, scene = '';
 
   // ---- 楼层表盘 ----
   const angle = p => floors.length < 2 ? 0 : -68 + 136 * p / (floors.length - 1);
@@ -44,14 +44,14 @@
   });
   const putCake = async () => { const spot = view.querySelector('[data-cake]'); if (!spot) return; const box = await loadCake(+spot.dataset.cake); if (box && spot.isConnected) spot.append(box); };
   const render = f => {
-    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], look = f.top && past ? SKINS[past] : skin, name = look.scenes?.[base] || base;
+    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], name = skin.scenes?.[base] || base;
     // 主角放中间，其他的分到两边
     const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
     const list = big.length ? [...rest.slice(0, half), ...big, ...rest.slice(half)] : rest;
-    const pic = `<svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(look.banner?.(skin.md))).replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y))}</svg>`;
+    const pic = `<svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(skin.banner?.(skin.md))).replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y))}</svg>`;
     if (f.top) {
-      const old = past && PAST.find(p => p.skin === past);
-      view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(skin.id), past)}</div>`;
+      const old = skin.id !== today.id && (PAST.find(p => p.skin === skin.id) || { name: '以前的样子' });
+      view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(today.id), skin.id)}</div>`;
       const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth; ROOMS.wire(view); let at = 1;
       rooms.addEventListener('scroll', () => { const k = Math.round(rooms.scrollLeft / rooms.clientWidth); if (k !== at) { at = k; SOUND.tick(); portal.setAttribute('aria-label', ['顶楼，常用工具', '顶楼', '顶楼，过去装修'][k]); } }, { passive: true });
     } else view.innerHTML = pic + `<div class="row">${list.map(p => item(p, f.year)).join('')}</div>`;
@@ -70,10 +70,18 @@
   setInterval(clock, 15000);
 
   // ---- 节日皮肤的门饰 ----
-  if (skin.wreath) document.querySelectorAll('.door svg').forEach(s => s.insertAdjacentHTML('afterend', `<svg class="deco" viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice">${skin.wreath()}</svg>`));
-  const deck = () => { if (skin.garland) $('#deck').innerHTML = skin.garland(portal.offsetWidth + 34); };
-  deck(); addEventListener('resize', deck); addEventListener('load', deck);
-  root.dataset.skin = skin.id;
+  // 一套皮肤是一整包：顶楼场景、门上的装饰、门框的装饰、场景音乐，换就一起换
+  const deck = () => { $('#deck').innerHTML = skin.garland ? skin.garland(portal.offsetWidth + 34) : ''; };
+  const wear = id => {
+    if (id !== skin.id) skin = id === today.id ? today : { id, md: today.md, ...SKINS[id] };
+    root.dataset.skin = skin.id; try { sessionStorage.setItem('zzsoq-skin', skin.id); } catch { }
+    document.querySelectorAll('.door .deco').forEach(d => d.remove());
+    if (skin.wreath) document.querySelectorAll('.door > svg').forEach(s => s.insertAdjacentHTML('afterend', `<svg class="deco" viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice">${skin.wreath()}</svg>`));
+    deck();
+  };
+  // 从页面按“返回”回来时，还穿着离开时那套；重新打开则按日期来
+  let keep = ''; try { if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') keep = sessionStorage.getItem('zzsoq-skin') || ''; } catch { }
+  wear(Object.hasOwn(SKINS, keep) ? keep : today.id); addEventListener('resize', deck); addEventListener('load', deck);
 
   // ---- 开关门和升降 ----
   const doors = open => {
@@ -111,13 +119,24 @@
     if (!calm.matches) portal.classList.add('jolt');
     await travel(from, i, id); if (id !== run) return;
     portal.classList.remove('jolt'); portal.classList.add('land'); root.classList.remove('up', 'down');
-    cur = i; past = null; const place = render(floors[i]); SOUND.ding(i > from);
+    cur = i; const place = render(floors[i]); SOUND.ding(i > from);
     if (view.querySelector('[data-cake]')) await Promise.race([cake, wait(2500)]);
     try { history.replaceState(null, '', '#' + floors[i].id); } catch { }
     await wait(480); if (id !== run) return;
     doors(true); SOUND.open(place); await wait(900); if (id !== run) return;
     portal.classList.remove('land'); busy = false;
     const n = next; next = null; if (n !== null && n !== cur) go(n);
+  };
+
+  // 换皮肤：先关门，门后换好装修，再开门
+  const change = async id => {
+    if (busy) return;
+    busy = true; const r = run;
+    doors(false); SOUND.close(); await wait(1120); if (r !== run) return;
+    $('#deck').classList.add('swap'); await wait(260); if (r !== run) return;
+    wear(id); const place = render(floors[cur]); $('#deck').classList.remove('swap'); SOUND.gift(0); await wait(620); if (r !== run) return;
+    doors(true); SOUND.open(place); await wait(900); if (r !== run) return;
+    busy = false; const n = next; next = null; if (n !== null && n !== cur) go(n);
   };
 
   window.build = (pages, tools) => {
@@ -150,7 +169,7 @@
   addEventListener('resize', () => { const r = view.querySelector('.rooms'); if (r) r.scrollLeft = r.clientWidth * ['tools', 'attic', 'past'].findIndex((_, k) => k === Math.round(r.scrollLeft / r.clientWidth)); });
   // 小黑板放大
   const openBoard = () => {
-    const box = document.createElement('div'); box.id = 'slate'; box.innerHTML = boardBig(past || skin.id); view.append(box); SOUND.click();
+    const box = document.createElement('div'); box.id = 'slate'; box.innerHTML = boardBig(skin.id); view.append(box); SOUND.click();
     const face = box.querySelector('.face'); const ps = [...face.querySelectorAll('p')], wide = () => ps.some(p => p.scrollWidth > p.clientWidth + 1), tall = () => face.scrollHeight > face.clientHeight + 1;
     // 字太长先缩小，缩到七成还放不下就换行；行数太多再继续缩
     let k = 1; const fit = v => { k = v; face.style.setProperty('--k', k); }; while (wide() && k > .72) fit(k - .04); if (wide()) face.classList.add('wrap'); while (tall() && k > .45) fit(k - .04);
@@ -162,7 +181,7 @@
     if (SANTA.click(e)) return;
     const move = e.target.closest('[data-room]'), old = e.target.closest('[data-past]');
     if (move) return slide(+move.dataset.room);
-    if (old || e.target.closest('[data-now]')) { past = old ? old.dataset.past : null; if (past === skin.id) past = null; SOUND.gift(0); render(floors[cur]); return; }
+    if (old || e.target.closest('[data-now]')) { const id = old ? old.dataset.past : today.id; if (id === skin.id) return slide(1); SOUND.click(); return change(id); }
     if (e.target.closest('.app')) { SOUND.click(); if (e.target.closest('.soon')) ROOMS.toast(view, '这个还没放链接'); return; }
     if (e.target.closest('.attic #board')) return openBoard();
     const a = e.target.closest('a.it');
