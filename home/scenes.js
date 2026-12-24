@@ -24,10 +24,10 @@ const SCENES = {
     <path fill="url(#bf)" d="M0 364h480v116H0z"/>
     <g stroke="#8d5b3b" stroke-opacity=".4" stroke-width="1.500">${times(17, i => `<path d="M${240 + (i - 8) * 34} 364L${240 + (i - 8) * 96} 480"/>`)}<path d="M0 384h480M0 410h480M0 446h480"/></g>
     <path fill="#fff" opacity=".32" d="M150 364h180l70 116H80z"/>
-    <g class="swing" style="transform-origin:240px 0"><path stroke="url(#foil)" stroke-width="3" d="M240 0v54"/><path fill="none" stroke="url(#foil)" stroke-width="4" d="M184 86q6 30 56 30t56-30M208 78q4 26 32 26t32-26M240 50v72"/>
+    <g transform="translate(100.800 0) scale(.58)"><g class="swing" style="transform-origin:240px 0"><path stroke="url(#foil)" stroke-width="3" d="M240 0v54"/><path fill="none" stroke="url(#foil)" stroke-width="4" d="M184 86q6 30 56 30t56-30M208 78q4 26 32 26t32-26M240 50v72"/>
       <g fill="#fffaf0">${[184, 208, 272, 296].map(x => `<path d="M${x - 3} ${x % 3 ? 66 : 66}h6v18h-6z"/>`).join('')}</g>
       ${[184, 208, 272, 296].map(x => `<circle cx="${x}" cy="60" r="16" fill="url(#glow)"/><path class="flame" fill="#ffcf6b" d="M${x} 50q6 8 0 15q-6-7 0-15z"/>`).join('')}
-      <g fill="#fff" stroke="#d9b877" stroke-width=".8">${[[196, 108], [214, 118], [240, 128], [266, 118], [284, 108], [226, 124], [254, 124]].map(([x, y]) => `<path d="M${x} ${y}l4 7-4 9-4-9z"/>`).join('')}</g></g>
+      <g fill="#fff" stroke="#d9b877" stroke-width=".8">${[[196, 108], [214, 118], [240, 128], [266, 118], [284, 108], [226, 124], [254, 124]].map(([x, y]) => `<path d="M${x} ${y}l4 7-4 9-4-9z"/>`).join('')}</g></g></g>
     <g class="fall" fill="#e58fa0">${times(9, i => `<ellipse style="--x:${40 + i * 50}px;--d:${-i * 1.3}s;--t:${8 + (i % 4)}s" rx="5" ry="3"/>`)}</g>`,
 
   // 2027 海边露台：阳光、海浪、帆船

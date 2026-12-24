@@ -14,10 +14,10 @@ const star = (x, y, r, f = 'url(#foil)') => `<path fill="${f}" d="M${Array.from(
 
 // 生日：每年一个不同的造型，蜡烛上的数字是岁数（年份 - BORN）。以后每年在这里加一个，没画到的年份轮流用
 const BIRTHDAY = [
-  // 2026 三层蛋糕和气球
-  y => shadow(84) + balloon(28, 84, '#f2a9b5', 14, 0) + balloon(52, 48, '#d9b877', 8, 1.200) + balloon(194, 72, '#a9c8e6', -10, 2) + table(186, 78, '#fff', '#d9c3b6')
-    + tier(148, 56, 34, '#f2a9b5') + tier(112, 41, 32, '#fff2ee') + tier(82, 27, 26, '#f2a9b5')
-    + rose(66, 180, 8, '#e58fa0') + rose(80, 185, 6, '#f6cdd3') + rose(148, 144, 7, '#e58fa0') + rose(138, 149, 5, '#f6cdd3') + rose(88, 110, 5, '#e58fa0') + digits(y, 110, 80, 34) + fire(100, 36) + fire(121, 36),
+  // 2026 桌子和气球。蛋糕本身是生日页里那只旋转木马八音盒，见下面的 PAGE_CAKE；没有登记蛋糕的年份用三层蛋糕
+  y => !PAGE_CAKE[y] ? shadow(84) + balloon(28, 84, '#f2a9b5', 14, 0) + balloon(52, 48, '#d9b877', 8, 1.200) + balloon(194, 72, '#a9c8e6', -10, 2) + table(186, 78, '#fff', '#d9c3b6')
+    + tier(148, 56, 34, '#f2a9b5') + tier(112, 41, 32, '#fff2ee') + tier(82, 27, 26, '#f2a9b5') + rose(66, 180, 8, '#e58fa0') + rose(80, 185, 6, '#f6cdd3') + rose(148, 144, 7, '#e58fa0') + rose(88, 110, 5, '#e58fa0') + digits(y, 110, 80, 34) + fire(100, 36) + fire(121, 36)
+    : shadow(84) + balloon(16, 92, '#f2a9b5', 10, 0) + balloon(40, 58, '#d9b877', 8, 1.200) + balloon(204, 80, '#a9c8e6', -10, 2) + `<g transform="translate(0 3)">${table(196, 84, '#fff', '#d9c3b6')}</g>`,
   // 2027 海边野餐：遮阳伞下的海浪蛋糕
   y => shadow(92) + `<path stroke="#fff" stroke-width="7" d="M142 26L128 250"/><g class="sway"><path fill="#fff6e8" d="M22 92Q50 10 146 20q84 14 92 98-20-14-38 0-18-18-42-4-22-20-48-6-24-20-46-6-22-18-42-10z"/><path fill="#ef7f6a" d="M22 92Q50 10 146 20 86 34 64 102q-20-18-42-10zM146 20q-26 30-36 88 26-14 48 6 2-60-12-94zM146 20q84 14 92 98-20-14-38 0-8-66-54-98z"/><path fill="url(#round)" d="M22 92Q50 10 146 20q84 14 92 98-20-14-38 0-18-18-42-4-22-20-48-6-24-20-46-6-22-18-42-10z"/></g><circle cx="146" cy="18" r="6" fill="url(#foil)"/>
     <path fill="#f3d9a4" d="M8 250q100-22 204 0z"/><path fill="#a86d45" d="M36 212h132v9H36zM52 221h9v28h-9zM144 221h9v28h-9z"/>` + tier(172, 46, 36, '#5bb7c4')
@@ -52,3 +52,7 @@ const ART = {
   travel: () => shadow(76) + `<path fill="#c9774f" d="M30 160h160v88H30z"/><path fill="url(#round)" d="M30 160h160v88H30z"/><path fill="#f2d9a6" d="M52 160h12v88H52zM156 160h12v88h-12z"/><path fill="none" stroke="#7a4a30" stroke-width="7" d="M88 160v-10h44v10"/><path fill="#3f8a94" d="M52 88h116v62H52z"/><path fill="url(#round)" d="M52 88h116v62H52z"/><path fill="none" stroke="#24565e" stroke-width="6" d="M92 88V78h36v10"/><circle cx="84" cy="120" r="14" fill="#fff2ee"/><path fill="#c25a6e" d="M84 129c-15-10-9-20 0-14 9-6 15 4 0 14z"/><path fill="#ffd97a" d="M120 106h34v24h-34z"/><path fill="#e8604c" d="M120 130l12-14 9 9 5-4 8 9z"/><ellipse cx="116" cy="70" rx="50" ry="10" fill="#e6cc93"/><path fill="#f2dfb0" d="M88 68q2-30 28-30t28 30q-28 10-56 0z"/><path fill="#b04a5c" d="M88 62q28 12 56 0v7q-28 11-56 0z"/><circle cx="112" cy="212" r="16" fill="#fff2ee"/><path fill="#3f8a94" d="M100 216l24-9-9 16-4-5z"/>`,
   newyear: () => shadow(48) + `<path stroke="#6b3f2c" stroke-width="7" stroke-linecap="round" d="M150 248V34q0-14-14-14h-34"/><path fill="#6b3f2c" d="M120 250l30-12 30 12z"/><g class="swing" style="transform-origin:96px 20px"><path stroke="#6b3f2c" stroke-width="2" d="M96 20v32"/><circle cx="96" cy="98" r="66" fill="url(#glow)"/><path fill="url(#foil)" d="M76 50h40v9H76zM76 138h40v9H76z"/><ellipse cx="96" cy="98" rx="46" ry="41" fill="#d8423a"/><ellipse cx="96" cy="98" rx="46" ry="41" fill="url(#ball)"/><path fill="none" stroke="#ffcf8a" stroke-opacity=".7" stroke-width="2" d="M96 58v80M74 62q-22 36 0 72M118 62q22 36 0 72"/><path stroke="#d8423a" stroke-width="4" d="M96 147v44M88 147v34M104 147v34"/><circle cx="96" cy="150" r="5" fill="url(#foil)"/></g>`,
 };
+
+// 生日页自己的蛋糕：直接用那一页的代码来画，两边永远一样。
+// 写法：年份: 蛋糕代码的地址（它要提供 window.Carousel.build(岁数)，并画进 id="cake" 的元素里）
+const PAGE_CAKE = { 2026: '2026/birthday/js/cake.js' };

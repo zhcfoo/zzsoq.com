@@ -30,10 +30,19 @@
 
   // ---- 门后的场景 ----
   const item = (p, year) => {
-    const pic = p.img ? `<img src="${esc(p.img)}" alt="">` : `<svg viewBox="0 0 220 260" aria-hidden="true">${(ART[p.art] || ART.gift)(year)}</svg>`;
-    const inner = `${pic}<b>${esc(p.name)}${p.big ? arrow : ''}</b>`, cls = p.big ? 'it big' : 'it';
+    const pic = p.img ? `<img src="${esc(p.img)}" alt="">` : `<svg viewBox="0 0 220 260" aria-hidden="true">${(ART[p.art] || ART.gift)(year)}</svg>`, live = p.art === 'birthday' && !p.img && PAGE_CAKE[year];
+    const inner = `${live ? `<span class="live" data-cake="${year}">${pic}</span>` : pic}<b>${esc(p.name)}${p.big ? arrow : ''}</b>`, cls = p.big ? 'it big' : 'it';
     return p.path ? `<a class="${cls}" href="${esc(p.path)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
   };
+  // 生日页的蛋糕只画一次，换楼层时整个搬来搬去，免得动画越积越多
+  let cake = null;
+  const loadCake = year => cake ||= new Promise(done => {
+    const box = Object.assign(document.createElement('span'), { id: 'cake' }), s = document.createElement('script');
+    s.src = PAGE_CAKE[year]; s.onerror = () => { cake = null; done(null); };
+    s.onload = () => { box.style.cssText = 'position:fixed;left:-999px;width:10px;height:14px'; document.body.append(box); window.Carousel.build(year - BORN); box.style.cssText = ''; box.remove(); done(box); };
+    document.head.append(s);
+  });
+  const putCake = async () => { const spot = view.querySelector('[data-cake]'); if (!spot) return; const box = await loadCake(+spot.dataset.cake); if (box && spot.isConnected) spot.append(box); };
   const render = f => {
     const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], name = skin.scenes?.[base] || base;
     // 主角放中间，其他的分到两边
@@ -46,7 +55,7 @@
     if (row && star) row.scrollLeft = star.offsetLeft + star.offsetWidth / 2 - row.clientWidth / 2;
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
     portal.setAttribute('aria-label', f.top ? '顶楼，常用功能' : `${f.year} 年`);
-    clock();
+    clock(); putCake();
     scene = name;
     return name;
   };
@@ -99,6 +108,7 @@
     await travel(from, i, id); if (id !== run) return;
     portal.classList.remove('jolt'); portal.classList.add('land'); root.classList.remove('up', 'down');
     cur = i; const place = render(floors[i]); SOUND.ding(i > from);
+    if (view.querySelector('[data-cake]')) await Promise.race([cake, wait(2500)]);
     try { history.replaceState(null, '', '#' + floors[i].id); } catch { }
     await wait(480); if (id !== run) return;
     doors(true); SOUND.open(place); await wait(900); if (id !== run) return;
@@ -144,6 +154,9 @@
   mute.addEventListener('click', () => { SOUND.toggle(); face(); }); face();
   addEventListener('pointerup', e => SOUND.unlock(!e.target.closest('button,a') && portal.classList.contains('open') && !busy ? scene : ''), { once: true });
   document.addEventListener('visibilitychange', () => SOUND.sleep(document.hidden));
+
+  // 页面打开后，趁空闲先把蛋糕准备好
+  addEventListener('load', () => setTimeout(() => { const y = Object.keys(PAGE_CAKE)[0]; if (y) loadCake(+y); }, 1200));
 
   addEventListener('pageshow', () => { root.classList.remove('go'); main.style.transform = ''; });
 }

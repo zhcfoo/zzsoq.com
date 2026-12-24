@@ -1,5 +1,6 @@
 @font-face{font-family:Limelight;src:url(limelight.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Site Serif";src:url(serif-sc.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(cake-digits.woff2) format("woff2");font-weight:500;unicode-range:U+30-39}
 @font-face{font-family:"Great Vibes";src:url(great-vibes.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;
   --foil:linear-gradient(105deg,#9c7338 0%,#d9b877 16%,#fff4d9 28%,#c99e5f 40%,#8f6a33 52%,#e6cc93 66%,#fff6df 76%,#b8925a 88%,#9c7338 100%);
@@ -93,7 +94,12 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
   background:linear-gradient(105deg,#ead09a,#fff6df 45%,#e2c386);box-shadow:0 0 0 1px #8a6330,0 0 0 3px #fff6df,0 0 0 4px #a87d40,0 6px 12px rgb(60 20 20/.35)}
 .it.big b{min-height:44px;padding:7px 20px 6px;font-size:21px}
 .it b svg{width:18px;height:18px}
-a.it:hover>svg,a.it:focus-visible>svg{transform:scale(1.045)}
+.live{position:relative;height:calc(var(--u)*64);aspect-ratio:220/260;transition:transform .35s cubic-bezier(.3,1.600,.5,1);transform-origin:50% 100%}
+.live>svg{width:100%;height:100%;overflow:visible}
+#cake{position:absolute;left:11%;width:78%;bottom:16.500%;aspect-ratio:300/412}
+#cake svg{width:100%;height:100%;overflow:visible}
+#cake .candle-flame{transform-box:fill-box;transform-origin:50% 90%;animation:flick .7s ease-in-out infinite alternate}
+a.it:hover>svg,a.it:focus-visible>svg,a.it:hover>.live,a.it:focus-visible>.live{transform:scale(1.045)}
 a.it:active>svg{transform:scale(.98)}
 .it:focus-visible{outline:none}.it:focus-visible b{outline:3px solid var(--wine);outline-offset:5px}
 .note-card{position:absolute;left:50%;bottom:calc(var(--u)*9);transform:translateX(-50%);margin:0;padding:9px 18px;border-radius:3px;background:#fffaf3;box-shadow:0 0 0 2px #d9b877,0 6px 14px rgb(60 20 20/.35);font-size:16px;white-space:nowrap}

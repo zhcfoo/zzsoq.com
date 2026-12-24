@@ -2,3 +2,4 @@ limelight.woff2：Limelight，Sorkin Type Co，SIL Open Font License 1.1
 serif-sc.woff2：Noto Serif SC（思源宋体）SemiBold 的常用字子集，Google / Adobe，SIL Open Font License 1.1
 许可全文：https://openfontlicense.org
 great-vibes.woff2：Great Vibes 的英文字母子集，The Great Vibes Pro Project Authors，SIL Open Font License 1.1
+cake-digits.woff2：Cormorant Garamond Medium 的数字子集，The Cormorant Project Authors，SIL Open Font License 1.1
