@@ -55,7 +55,6 @@ SCENES.christmasAttic = () => {
       <linearGradient id="ar" x2="0" y2="1"><stop stop-color="#6b3f2c"/><stop offset="1" stop-color="#8a5639"/></linearGradient>
       <linearGradient id="xn" x2="0" y2="1"><stop stop-color="#16225c"/><stop offset="1" stop-color="#5a6bb0"/></linearGradient>
       <linearGradient id="xt" x2="0" y2="1"><stop stop-color="#185236"/><stop offset=".5" stop-color="#2b7a4d"/><stop offset="1" stop-color="#4fae72"/></linearGradient>
-      <linearGradient id="xr1" x2="0" y2="1"><stop stop-color="#e8474c"/><stop offset="1" stop-color="#a61524"/></linearGradient>
       <linearGradient id="xr2"><stop stop-color="#9c1220"/><stop offset=".22" stop-color="#d42c37"/><stop offset=".5" stop-color="#c01f2d"/><stop offset=".78" stop-color="#d42c37"/><stop offset="1" stop-color="#9c1220"/></linearGradient>
       <clipPath id="xc"><circle cx="240" cy="134" r="52"/></clipPath>
     </defs>
@@ -85,11 +84,11 @@ SCENES.christmasAttic = () => {
 
 // 门上的半个花环，两扇门合起来是一整个
 const halfWreath = () => { const p = line(46, k => { const a = Math.PI * (.5 + k); return [200 + Math.cos(a) * 82, 252 + Math.sin(a) * 82]; }); return fir(p, 25, 7.5) + lamps(p.filter((_, i) => i % 8 === 4), 3.6) + [12, 22, 33].map(i => berry(...p[i], 1.5)).join('') + [6, 28, 40].map(i => bauble(...p[i], 9, i === 28 ? '#c8202f' : '#e2b45c')).join('') + berry(200, 170, 1.5) + ribbon(200, 334, 1.45); };
-// 门框上的松枝，按门的实际宽度画
+// 门框上的松枝，按门的实际宽度画。蝴蝶结的红色渐变放在这里，因为它一直在页面上，换楼层也不会消失
 const garlandFor = w => {
   const half = w / 2 - 30, swag = (x0, x1) => line(Math.round(half / 5), k => [x0 + (x1 - x0) * k, 10 + Math.sin(k * Math.PI) * 20]), side = x => line(17, k => [x + Math.sin(k * 6) * 2.5, 14 + k * 84]);
   const a = swag(8, half), b = swag(w - 8, w - half), c = side(8), d = side(w - 8), mid = s => s[Math.round(s.length / 2)];
-  return `<svg width="${w}" height="140" viewBox="0 0 ${w} 140">${fir([...c], 14)}${fir([...d], 14)}${fir(a)}${fir(b)}${lamps([a, b, c, d].flatMap(s => s.filter((_, i) => i % 6 === 3)))}${[a, b].map(s => jingle(mid(s)[0], mid(s)[1] + 10, 1.05) + berry(...s[Math.round(s.length * .27)]) + berry(...s[Math.round(s.length * .76)])).join('')}${ribbon(16, 14, .62)}${ribbon(w - 16, 14, .62)}</svg>`;
+  return `<svg width="${w}" height="140" viewBox="0 0 ${w} 140"><defs><linearGradient id="xr1" x2="0" y2="1"><stop stop-color="#e8474c"/><stop offset="1" stop-color="#a61524"/></linearGradient></defs>${fir([...c], 14)}${fir([...d], 14)}${fir(a)}${fir(b)}${lamps([a, b, c, d].flatMap(s => s.filter((_, i) => i % 6 === 3)))}${[a, b].map(s => jingle(mid(s)[0], mid(s)[1] + 10, 1.05) + berry(...s[Math.round(s.length * .27)]) + berry(...s[Math.round(s.length * .76)])).join('')}${ribbon(16, 14, .62)}${ribbon(w - 16, 14, .62)}</svg>`;
 };
 
 const SKINS = {
