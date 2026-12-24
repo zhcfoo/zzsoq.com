@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Happy Birthday</title>
+<meta name="theme-color" content="#fbf8f4">
+<meta name="description" content="2003.10.15，一个不可思议的日子。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌷</text></svg>">
+<link rel="preload" href="fonts/latin/cormorant-garamond-latin-300-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/latin/pinyon-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="is-locked">
+
+<!-- ============ 背景：珍珠白 + 流动的虹彩光 + 纸纹 ============ -->
+<div class="bg" aria-hidden="true">
+  <div class="aura a1"></div><div class="aura a2"></div><div class="aura a3"></div><div class="aura a4"></div>
+  <div class="grain"></div>
+</div>
+<canvas id="glitter" aria-hidden="true"></canvas>
+
+<!-- ============ 第一页：花束 ============ -->
+<div id="gate">
+  <div class="gate__head">
+    <p class="eyebrow gate__date">2003 · 10 · 15</p>
+    <h1 class="gate__title"><span class="script">For</span><span class="gate__name" data-bind="herName"></span></h1>
+  </div>
+  <button id="gate-btn" type="button" aria-label="打开生日信">
+    <div id="bouquet"></div>
+  </button>
+  <div class="gate__foot">
+    <p class="gate__cta"><i></i><span>轻触花束 · 开启</span><i></i></p>
+    <p class="gate__tip">慢慢往下滑</p>
+  </div>
+</div>
+
+<!-- ============ 界面 ============ -->
+<header class="hud">
+  <div class="chapter" id="chapter" aria-live="polite"><span class="chapter__num"></span><span class="chapter__name"></span></div>
+  <button class="sound" id="sound" type="button" aria-label="静音 / 取消静音"><span class="bars"><i></i><i></i><i></i><i></i></span></button>
+</header>
+<div class="progress" aria-hidden="true"><i></i></div>
+<div class="toast" id="toast" aria-live="polite"><span class="toast__label">Now Playing</span><span class="toast__title"></span></div>
+
+<main id="story">
+
+  <!-- 序 -->
+  <section class="scene" id="prologue" data-num="Prologue" data-name="序" data-fx="haze" data-tint="pearl">
+    <div class="stage">
+      <p class="eyebrow">Prologue</p>
+      <div class="prologue__lines">
+        <p class="pl pl1">2003 年，秋。</p>
+        <p class="pl pl2">世界照常运转，</p>
+        <p class="pl pl3">但宇宙正悄悄准备</p>
+        <p class="pl pl4">一件<span class="foil">不可思议</span>的事。</p>
+      </div>
+      <div class="scroll-cue"><span>Scroll</span><i></i></div>
+    </div>
+  </section>
+
+  <!-- I 那一天 -->
+  <section class="scene" id="day" data-num="I" data-name="那一天" data-fx="clear" data-tint="sky">
+    <div class="stage">
+      <div class="date">
+        <span class="date__year">2003</span>
+        <span class="date__md foil">10.15</span>
+      </div>
+
+      <!-- 神舟五号 -->
+      <div class="panel panel--launch">
+        <div class="art">
+          <svg class="launch-art" viewBox="0 0 400 520" aria-hidden="true">
+            <defs>
+              <radialGradient id="earthFill" cx="50%" cy="0%" r="60%">
+                <stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#eef6fc"/><stop offset="1" stop-color="#dcebf7"/>
+              </radialGradient>
+              <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fffdf5"/><stop offset=".35" stop-color="#ffe2a8"/><stop offset=".7" stop-color="#f5b6c4" stop-opacity=".6"/><stop offset="1" stop-color="#f5b6c4" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="goldLine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#a47a3f"/><stop offset=".5" stop-color="#dcbf86"/><stop offset="1" stop-color="#9c7439"/>
+              </linearGradient>
+            </defs>
+            <circle class="atmo" cx="200" cy="1320" r="878" fill="none" stroke="#cfe3f3" stroke-width="26" opacity=".55"/>
+            <circle class="earth" cx="200" cy="1320" r="860" fill="url(#earthFill)"/>
+            <path class="earth-line" d="M-40 494 A 860 860 0 0 1 440 494" fill="none" stroke="url(#goldLine)" stroke-width="1.2"/>
+            <path class="orbit" id="orbit-path" d="M-20 352 A 968 968 0 0 1 420 352" fill="none" stroke="url(#goldLine)" stroke-width="1" stroke-dasharray="2 5"/>
+            <g class="gantry" stroke="url(#goldLine)" stroke-width="1" fill="none">
+              <path d="M136 462 V272 M154 462 V272 M136 272 H154"/>
+              <path d="M136 290 L154 310 L136 330 L154 350 L136 370 L154 390 L136 410 L154 430 L136 450"/>
+              <path d="M154 300 H186 M154 360 H172"/>
+            </g>
+            <g class="rocket" id="rocket">
+              <g class="flame" id="flame"><g id="flame-flicker">
+                <path d="M192 456 Q200 540 208 456 Z" fill="url(#flameGrad)"/>
+                <path d="M174 456 Q179 500 184 456 Z" fill="url(#flameGrad)"/>
+                <path d="M216 456 Q221 500 226 456 Z" fill="url(#flameGrad)"/>
+              </g></g>
+              <g class="rocket__body" fill="#fffdfa" stroke="url(#goldLine)" stroke-width="1.2" stroke-linejoin="round">
+                <path d="M190 456 V322 H210 V456 Z"/>
+                <path d="M186 322 V282 Q186 262 200 250 Q214 262 214 282 V322 Z"/>
+                <path d="M172 456 V372 Q172 352 179 342 Q186 352 186 372 V456 Z"/>
+                <path d="M214 456 V372 Q214 352 221 342 Q228 352 228 372 V456 Z"/>
+                <path d="M172 440 L164 460 L172 456 M228 440 L236 460 L228 456" fill="none"/>
+                <path d="M200 250 V224 M196 240 L200 226 L204 240" fill="none"/>
+                <path d="M186 300 H214 M190 344 H210 M190 410 H210" fill="none"/>
+              </g>
+              <rect x="195" y="360" width="10" height="7" fill="#e7a3b4"/>
+            </g>
+            <g class="orbit-dot" id="orbit-dot">
+              <circle r="7" fill="#fff6dc" opacity=".6"/>
+              <path d="M0 -9 L1.6 -1.6 L9 0 L1.6 1.6 L0 9 L-1.6 1.6 L-9 0 L-1.6 -1.6 Z" fill="#c9a15a"/>
+            </g>
+          </svg>
+        </div>
+        <div class="panel__text">
+          <p class="kicker">09:00 · 酒泉</p>
+          <h2 class="h2 split">神舟五号，飞向星辰</h2>
+          <p class="body">这一天，杨利伟乘神舟五号进入太空，<br>成为第一位飞天的中国航天员。</p>
+          <p class="note">绕地球 14 圈 · 飞行 21 小时</p>
+        </div>
+      </div>
+
+      <!-- 《不可思议》 -->
+      <div class="panel panel--album">
+        <div class="art">
+          <div class="album">
+            <div class="cd"><div class="cd__holo"></div><div class="cd__shine"></div><div class="cd__ring"></div></div>
+            <div class="sleeve">
+              <span class="sleeve__t">不可思议</span>
+              <span class="sleeve__line"></span>
+              <span class="sleeve__s">2003 · 10 · 15</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel__text">
+          <p class="kicker">同一天</p>
+          <h2 class="h2 split">《不可思议》</h2>
+          <p class="body">王力宏发行了新专辑，<br>好像专门为这一天，取好了名字。</p>
+        </div>
+      </div>
+
+      <!-- 海口 -->
+      <div class="panel panel--birth">
+        <div class="art">
+          <svg class="sea-art" viewBox="0 0 400 300" aria-hidden="true">
+            <defs>
+              <radialGradient id="birthGlow">
+                <stop offset="0" stop-color="#fffdf5"/><stop offset=".25" stop-color="#ffeec4" stop-opacity=".9"/>
+                <stop offset=".6" stop-color="#f8c8d4" stop-opacity=".35"/><stop offset="1" stop-color="#f8c8d4" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle class="birth-glow" cx="200" cy="200" r="150" fill="url(#birthGlow)"/>
+            <path class="horizon" d="M10 200 H390" stroke="url(#goldLine)" stroke-width="1.2"/>
+            <g class="waves" fill="none" stroke="url(#goldLine)">
+              <path class="wv" d="M-100 222 q25 -7 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke-width="1" opacity=".8"/>
+              <path class="wv" d="M-100 244 q25 -6 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke-width=".9" opacity=".55"/>
+              <path class="wv" d="M-100 266 q25 -5 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0" stroke-width=".8" opacity=".35"/>
+            </g>
+            <path id="star-path" d="M372 -20 C 330 50, 250 110, 200 192" fill="none"/>
+            <g class="birth-star" id="birth-star">
+              <circle r="16" fill="url(#birthGlow)"/>
+              <path d="M0 -14 L2.4 -2.4 L14 0 L2.4 2.4 L0 14 L-2.4 2.4 L-14 0 L-2.4 -2.4 Z" fill="#fff" stroke="#d8b474" stroke-width=".8"/>
+            </g>
+          </svg>
+          <p class="coords">20°02′ N · 110°20′ E</p>
+        </div>
+        <div class="panel__text">
+          <p class="kicker">同一天 · 海口</p>
+          <h2 class="h2 split">而你，来到了这个世界</h2>
+          <p class="body">天上的人去看星星，<br>海口把最亮的那一颗，送到了人间。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- II 从那天起 -->
+  <section class="scene" id="days" data-num="II" data-name="从那天起" data-fx="warm" data-tint="sea">
+    <div class="stage">
+      <p class="eyebrow">Since that day</p>
+      <p class="days__lead split">从那天起，你已经在这颗星球上</p>
+      <div class="bignum"><span class="foil" id="days-num">0</span><span class="bignum__unit">天</span></div>
+      <div class="stats">
+        <div class="stat"><b id="hours-num">0</b><span>小时</span></div>
+        <div class="stat"><b id="moons-num">0</b><span>次满月</span></div>
+        <div class="stat"><b id="summers-num">0</b><span>个夏天</span></div>
+      </div>
+      <p class="days__tail">每一天，都在慢慢变成现在的你。</p>
+    </div>
+  </section>
+
+  <!-- III 长大 -->
+  <section class="scene" id="grow" data-num="III" data-name="长大" data-fx="warm" data-tint="blossom">
+    <div class="stage">
+      <p class="eyebrow">Growing up</p>
+      <div class="odo" id="odo" aria-label="年份"></div>
+      <p class="age"><span id="age-now">0</span> 岁</p>
+      <div class="stack" id="stack"></div>
+      <div class="rail"><i id="rail-fill"></i><div class="rail__dots" id="rail-dots"></div></div>
+    </div>
+  </section>
+
+  <!-- IV 遇见 -->
+  <section class="scene" id="us" data-num="IV" data-name="遇见" data-fx="clear" data-tint="rose">
+    <div class="us-intro">
+      <p class="eyebrow">And then</p>
+      <h2 class="display split">后来，我们遇见了。</h2>
+      <p class="us-date" id="us-date"></p>
+      <p class="us-count">在一起的第 <b class="foil" id="together-num">0</b> 天</p>
+    </div>
+    <div class="gallery">
+      <div class="track" id="track"></div>
+    </div>
+  </section>
+
+  <!-- V 争吵 -->
+  <section class="scene" id="storm" data-num="V" data-name="争吵" data-fx="distant" data-fx-end="warm" data-tint="storm">
+    <div class="stage">
+      <p class="eyebrow">Storms</p>
+      <div class="storm-lines" id="storm-lines"></div>
+      <div class="dawn" aria-hidden="true"></div>
+      <div class="resolve" id="resolve-lines"></div>
+    </div>
+  </section>
+
+  <!-- VI 相爱 -->
+  <section class="scene" id="love" data-num="VI" data-name="相爱" data-fx="clear" data-tint="blush">
+    <div class="stage">
+      <div class="love-text">
+        <h2 class="display split">我们一直，彼此相爱。</h2>
+        <p class="love-sub"><span class="script">love is everywhere</span>爱，无所不在</p>
+        <ul class="love-lines" id="love-lines"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- VII 生日快乐 -->
+  <section class="scene" id="bday" data-num="VII" data-name="生日快乐" data-fx="warm" data-tint="champagne">
+    <div class="stage bday-hero">
+      <svg class="hb" viewBox="0 0 600 170" aria-label="Happy Birthday">
+        <defs>
+          <linearGradient id="foilText" x1="0" y1="0" x2="1" y2=".3">
+            <stop offset="0" stop-color="#a0763a"/><stop offset=".25" stop-color="#e4c98f"/><stop offset=".45" stop-color="#fff5dc"/>
+            <stop offset=".6" stop-color="#c79c5c"/><stop offset=".85" stop-color="#ecd49e"/><stop offset="1" stop-color="#9c7338"/>
+          </linearGradient>
+        </defs>
+        <text class="hb__text" x="300" y="118" text-anchor="middle">Happy Birthday</text>
+      </svg>
+      <p class="bday-cn"><span data-bind="bdayCall"></span>，<span id="age-num">23</span>岁生日快乐</p>
+
+      <button class="cake" id="cake" type="button" aria-label="许愿，吹灭蜡烛"></button>
+      <p class="hint" id="cake-hint">闭上眼睛许个愿，然后轻触蜡烛</p>
+    </div>
+
+    <div class="letter-zone" id="letter-zone">
+      <button class="envelope" id="envelope" type="button" aria-label="拆开信封">
+        <span class="env__back"></span>
+        <span class="env__card"><span class="script">for you</span></span>
+        <span class="env__front"></span>
+        <span class="env__flap"></span>
+        <span class="env__seal">♡</span>
+      </button>
+      <p class="hint env-hint">轻触信封</p>
+      <article class="letter" id="letter">
+        <p class="letter__head script">May your day be filled with love, joy, and all things wonderful</p>
+        <div class="letter__body" id="letter-body"></div>
+        <p class="letter__sign"><span class="script">Forever yours,</span><span data-bind="myName"></span></p>
+      </article>
+    </div>
+
+    <footer class="finale">
+      <p class="script foil finale__t">Forever &amp; Always</p>
+      <button class="again" id="again" type="button">再看一遍</button>
+    </footer>
+  </section>
+
+</main>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/SplitText.min.js"></script>
+<script src="vendor/DrawSVGPlugin.min.js"></script>
+<script src="vendor/MotionPathPlugin.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/glitter.js"></script>
+<script src="js/bouquet.js"></script>
+<script src="js/doodles.js"></script>
+<script src="js/cake.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
