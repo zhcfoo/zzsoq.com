@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#f3cfcd">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%237a2b3f'/><path d='M7 27V7h18v20z' fill='%23e6cc93'/><path d='M16 7v20' stroke='%237a2b3f' stroke-width='2'/><path d='M9 17l5-5v10zM23 17l-5-5v10z' fill='%239c7338'/></svg>">
 <link rel="preload" href="home/limelight.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="home/style.css?v=11">
+<link rel="stylesheet" href="home/style.css?v=12">
 </head>
 <body>
 
@@ -22,10 +22,19 @@
      art   展品：birthday photo music map calendar message book movie travel newyear gift
      big   这一年的主角写 true，每年一个
 
-   常用功能：放在顶楼阁楼，字段一样，不写 year                     */
+   常用工具：放在顶楼左边的工具间（在顶楼往右滑），字段一样，不写 year   */
 
 const USE_SKIN = 'auto';   // 节日皮肤：auto 按日期自动换；normal 永远用平时的样子；也可以写皮肤名，如 christmas（见 home/skins.js）
 const BORN = 2003;   // 生日蛋糕上的岁数 = 年份 - 这个数
+
+/* 顶楼的小黑板：一行一句，想写什么写什么，最多 7 行。
+   {今天} {在一起} {生日} 会自动换成当天的日期、在一起的天数、离下次生日的天数。
+   想换粉笔颜色就写成 ['粉', '这句话']，颜色有 白 黄 粉 蓝 绿 */
+const DAYS = { together: '2024-10-08', birthday: '2003-10-15' };
+const BOARD = {
+  title: '小黑板',
+  lines: ['{今天}', ['粉', '在一起第 {在一起} 天'], ['蓝', '{生日}']],
+};
 
 const PAGES = [
   { year: 2026, name: '生日快乐', path: '2026/birthday/', art: 'birthday', big: true },
@@ -40,6 +49,7 @@ const TOOLS = [
   <linearGradient id="foil" x2="1" y2=".25"><stop stop-color="#9c7338"/><stop offset=".18" stop-color="#d9b877"/><stop offset=".32" stop-color="#fff1cc"/><stop offset=".48" stop-color="#c99e5f"/><stop offset=".62" stop-color="#94703a"/><stop offset=".8" stop-color="#ecd49e"/><stop offset="1" stop-color="#a87d40"/></linearGradient>
   <linearGradient id="round"><stop stop-color="#fff" stop-opacity=".1"/><stop offset=".25" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#4a1a20" stop-opacity=".28"/></linearGradient>
   <radialGradient id="ball" cx=".34" cy=".28" r=".8"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".3" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#3b1030" stop-opacity=".3"/></radialGradient>
+  <linearGradient id="xr1" x2="0" y2="1"><stop stop-color="#e8474c"/><stop offset="1" stop-color="#a61524"/></linearGradient>
   <radialGradient id="glow"><stop stop-color="#fff0b8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
   <linearGradient id="foilText" x1="0" y1="0" x2="1" y2=".3">            <stop offset="0" stop-color="#a0763a"/><stop offset=".25" stop-color="#e4c98f"/><stop offset=".45" stop-color="#fff5dc"/>            <stop offset=".6" stop-color="#c79c5c"/><stop offset=".85" stop-color="#ecd49e"/><stop offset="1" stop-color="#9c7338"/>          </linearGradient>
 </defs></svg>
@@ -79,12 +89,13 @@ const TOOLS = [
   <path fill="#7a2b3f" stroke="#fff1cc" stroke-width="2" d="M200 244a16 16 0 0 0 0 32z"/>
 </symbol></svg>
 
-<script src="home/sound.js?v=11"></script>
-<script src="home/objects.js?v=11"></script>
-<script src="home/scenes.js?v=11"></script>
-<script src="home/skins.js?v=11"></script>
-<script src="home/santa.js?v=11"></script>
-<script src="home/main.js?v=11"></script>
+<script src="home/sound.js?v=12"></script>
+<script src="home/objects.js?v=12"></script>
+<script src="home/scenes.js?v=12"></script>
+<script src="home/skins.js?v=12"></script>
+<script src="home/rooms.js?v=12"></script>
+<script src="home/santa.js?v=12"></script>
+<script src="home/main.js?v=12"></script>
 <script>build(PAGES, TOOLS);</script>
 </body>
 </html>

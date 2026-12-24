@@ -7,7 +7,7 @@
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="#7a2b3f" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
 
   const skin = pickSkin();
-  let floors = [], cur = -1, busy = false, next = null, run = 0, scene = '';
+  let floors = [], cur = -1, busy = false, next = null, run = 0, scene = '', past = null;   // past：正在看哪一套过去的装修
 
   // ---- 楼层表盘 ----
   const angle = p => floors.length < 2 ? 0 : -68 + 136 * p / (floors.length - 1);
@@ -44,17 +44,21 @@
   });
   const putCake = async () => { const spot = view.querySelector('[data-cake]'); if (!spot) return; const box = await loadCake(+spot.dataset.cake); if (box && spot.isConnected) spot.append(box); };
   const render = f => {
-    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], name = skin.scenes?.[base] || base;
+    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], look = f.top && past ? SKINS[past] : skin, name = look.scenes?.[base] || base;
     // 主角放中间，其他的分到两边
     const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
     const list = big.length ? [...rest.slice(0, half), ...big, ...rest.slice(half)] : rest;
-    view.innerHTML = `<svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(skin.banner?.(skin.md)))}</svg>`
-      + (list.length ? `<div class="row${f.top ? ` shelf${list.length === 4 || list.length > 6 ? ' four' : ''}` : ''}">${list.map(p => item(p, f.year)).join('')}</div>` : '<p class="note-card">按年份，去那一年看看</p>');
-    view.classList.toggle('full', !!f.top && list.length > 4);
-    const row = view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
+    const pic = `<svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(look.banner?.(skin.md))).replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y))}</svg>`;
+    if (f.top) {
+      const old = past && PAST.find(p => p.skin === past);
+      view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items, item)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(past || skin.id))}</div>`;
+      const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth; let at = 1;
+      rooms.addEventListener('scroll', () => { const k = Math.round(rooms.scrollLeft / rooms.clientWidth); if (k !== at) { at = k; SOUND.tick(); portal.setAttribute('aria-label', ['顶楼，常用工具', '顶楼', '顶楼，过去装修'][k]); } }, { passive: true });
+    } else view.innerHTML = pic + `<div class="row">${list.map(p => item(p, f.year)).join('')}</div>`;
+    const row = f.top ? null : view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
     if (row && star) row.scrollLeft = star.offsetLeft + star.offsetWidth / 2 - row.clientWidth / 2;
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
-    portal.setAttribute('aria-label', f.top ? '顶楼，常用功能' : `${f.year} 年`);
+    portal.setAttribute('aria-label', f.top ? '顶楼' : `${f.year} 年`);
     clock(); putCake(); SANTA.enter();
     scene = name;
     return name;
@@ -107,7 +111,7 @@
     if (!calm.matches) portal.classList.add('jolt');
     await travel(from, i, id); if (id !== run) return;
     portal.classList.remove('jolt'); portal.classList.add('land'); root.classList.remove('up', 'down');
-    cur = i; const place = render(floors[i]); SOUND.ding(i > from);
+    cur = i; past = null; const place = render(floors[i]); SOUND.ding(i > from);
     if (view.querySelector('[data-cake]')) await Promise.race([cake, wait(2500)]);
     try { history.replaceState(null, '', '#' + floors[i].id); } catch { }
     await wait(480); if (id !== run) return;
@@ -140,9 +144,26 @@
   main.addEventListener('wheel', e => { if (e.target.closest('#keys') || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY) || busy || Date.now() - last < 900) return; last = Date.now(); turn(e.deltaY < 0 ? 1 : -1); }, { passive: true });
   addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); turn(e.key === 'ArrowUp' ? 1 : -1); } });
 
+  // 顶楼左右三间房
+  const slide = k => { const r = view.querySelector('.rooms'); r?.scrollTo({ left: k * r.clientWidth, behavior: calm.matches ? 'auto' : 'smooth' }); };
+  addEventListener('keydown', e => { if (!floors[cur]?.top || busy || !/^Arrow(Left|Right)$/.test(e.key)) return; const r = view.querySelector('.rooms'); slide(Math.max(0, Math.min(2, Math.round(r.scrollLeft / r.clientWidth) + (e.key === 'ArrowRight' ? 1 : -1)))); });
+  addEventListener('resize', () => { const r = view.querySelector('.rooms'); if (r) r.scrollLeft = r.clientWidth * ['tools', 'attic', 'past'].findIndex((_, k) => k === Math.round(r.scrollLeft / r.clientWidth)); });
+  // 小黑板放大
+  const openBoard = () => {
+    const box = document.createElement('div'); box.id = 'slate'; box.innerHTML = boardBig(past || skin.id); view.append(box); SOUND.click();
+    const face = box.querySelector('.face'); const ps = [...face.querySelectorAll('p')], wide = () => ps.some(p => p.scrollWidth > p.clientWidth + 1), tall = () => face.scrollHeight > face.clientHeight + 1;
+    // 字太长先缩小，缩到七成还放不下就换行；行数太多再继续缩
+    let k = 1; const fit = v => { k = v; face.style.setProperty('--k', k); }; while (wide() && k > .72) fit(k - .04); if (wide()) face.classList.add('wrap'); while (tall() && k > .45) fit(k - .04);
+    requestAnimationFrame(() => box.classList.add('in')); box.addEventListener('click', e => { e.stopPropagation(); box.classList.remove('in'); setTimeout(() => box.remove(), 350); }, { once: true });
+  };
+
   // 点展品：镜头穿过门走进去
   view.addEventListener('click', e => {
     if (SANTA.click(e)) return;
+    const move = e.target.closest('[data-room]'), old = e.target.closest('[data-past]');
+    if (move) return slide(+move.dataset.room);
+    if (old || e.target.closest('[data-now]')) { past = old ? old.dataset.past : null; if (past === skin.id) past = null; SOUND.gift(0); render(floors[cur]); return; }
+    if (e.target.closest('.attic #board')) return openBoard();
     const a = e.target.closest('a.it');
     if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault(); root.classList.add('go'); SOUND.enter();

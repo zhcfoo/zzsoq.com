@@ -30,14 +30,34 @@ const parisArt = `
   <g fill="none" stroke="#dba63c" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="112" r="8"/><circle cx="20" cy="112" r="3.500"/><path d="M28 112h34M54 112v8M60 112v6"/><path d="M12 112q-8 8-4 18M8 130l-3 9M8 130v9M8 130l3 9" stroke-width="1.500"/><path d="M48 34V18a9 9 0 0 1 18 0v16zM51 34V14M57 34V9M63 34V14M46 34h22M57 9V4" stroke-width="1.300"/></g>
   ${[[106, 26], [178, 40], [96, 104], [44, 70], [190, 118], [140, 24]].map(([x, y]) => star(x, y, 3.500, '#e5b34a')).join('')}`;
 const brand = (x, y, size) => `<text x="${x}" y="${y}" font-family="Cormorant Garamond,Georgia,serif" font-weight="500" font-size="${size}" letter-spacing="${size * .07}" text-anchor="middle" fill="#ffe9ae" stroke="#8c4a1e" stroke-width="${size * .06}" paint-order="stroke">LANCÔME</text>`;
-const giftBox = () => `<svg viewBox="0 0 320 290" aria-hidden="true"><defs><symbol id="gp" viewBox="0 0 200 140" preserveAspectRatio="none">${parisArt}</symbol><linearGradient id="gs1"><stop stop-color="#c96a93"/><stop offset="1" stop-color="#e08fb1"/></linearGradient><linearGradient id="gs2"><stop stop-color="#dc86aa"/><stop offset="1" stop-color="#c25f8a"/></linearGradient></defs>
-  <ellipse cx="164" cy="272" rx="150" ry="13" fill="#000" opacity=".28"/>
-  <path fill="#b9527e" d="M154 38l110-12 36 20-110 10z"/><path fill="none" stroke="#5e0f28" stroke-width="7" stroke-linecap="round" d="M196 34q4-26 20-28t20 24"/>
-  <path fill="url(#gs2)" d="M262 52l40-8v196l-40 14z"/><path fill="#a84673" opacity=".35" d="M262 52l20-4v199l-20 7z"/>
-  <svg x="150" y="52" width="112" height="202" viewBox="60 0 100 140" preserveAspectRatio="xMidYMid slice"><use href="#gp" width="200" height="140"/></svg><path fill="none" stroke="#fbd9e4" stroke-width="1.500" d="M150 52h112v202H150z"/>${brand(206, 142, 17.500)}
-  <path fill="none" stroke="#7a1636" stroke-width="8" d="M176 55C172 124 188 158 204 158S242 122 238 55"/><path fill="none" stroke="#b23a62" stroke-width="2" d="M174 58C171 122 186 155 203 155"/><path fill="#5e0f28" d="M171 50h10v9h-10zM233 50h10v9h-10z"/>
-  <path fill="#f6c0d4" d="M14 150l16-12h172l-12 12z"/><path fill="url(#gs1)" d="M4 158l16-10v112l-16-9z"/>
-  <svg x="20" y="148" width="176" height="114" viewBox="0 0 200 140" preserveAspectRatio="none"><use href="#gp" width="200" height="140"/></svg><path fill="none" stroke="#fbd9e4" stroke-width="1.500" d="M20 148h176v114H20z"/><path fill="#fff" opacity=".16" d="M20 148h176L70 262H20z"/>${brand(108, 214, 31)}</svg>`;
+// 立体的盒子：同一个俯视角度，各自绕竖轴转一点，每个面都由投影算出来
+const solid = (cx, cy, yaw, W, H, D) => {
+  const a = yaw * Math.PI / 180, p = 14 * Math.PI / 180;
+  const P = (X, Y, Z) => [cx + X * Math.cos(a) + Z * Math.sin(a), cy - Y * Math.cos(p) + (Z * Math.cos(a) - X * Math.sin(a)) * Math.sin(p)];
+  const face = (o, u, v, w, h) => `matrix(${[(u[0] - o[0]) / w, (u[1] - o[1]) / w, (v[0] - o[0]) / h, (v[1] - o[1]) / h, o[0], o[1]].map(n => n.toFixed(4)).join(' ')})`;
+  const x = W / 2, z = D / 2;
+  return {
+    front: face(P(-x, H, z), P(x, H, z), P(-x, 0, z), W, H), back: face(P(-x, H, -z), P(x, H, -z), P(-x, 0, -z), W, H),
+    left: face(P(-x, H, -z), P(-x, H, z), P(-x, 0, -z), D, H), right: face(P(x, H, z), P(x, H, -z), P(x, 0, z), D, H),
+    top: face(P(-x, H, -z), P(x, H, -z), P(-x, H, z), W, D),
+    foot: grow => [P(-x - grow, 0, z + grow), P(x + grow, 0, z + grow), P(x + grow, 0, -z - grow), P(-x - grow, 0, -z - grow)].map(q => q.map(n1).join(' ')).join('L'),
+  };
+};
+const giftBox = () => {
+  const B = { W: 178, H: 116, D: 62 }, b = solid(116, 250, 20, B.W, B.H, B.D), G = { W: 118, H: 172, D: 58 }, g = solid(226, 226, -28, G.W, G.H, G.D);
+  const art = (w, h, crop) => `<svg width="${w}" height="${h}" viewBox="${crop}" preserveAspectRatio="xMidYMid slice"><use href="#gp" width="200" height="140"/></svg>`;
+  return `<svg viewBox="0 0 320 290" aria-hidden="true"><defs><symbol id="gp" viewBox="0 0 200 140">${parisArt}</symbol></defs>
+  <path fill="#000" opacity=".2" d="M${g.foot(9)}z"/><path fill="#000" opacity=".2" d="M${g.foot(3)}z"/>
+  <g transform="${g.top}"><path fill="#7d2f52" d="M0 0h${G.W}v${G.D}H0z"/></g>
+  <g transform="${g.back}"><path fill="#c4678f" d="M2 0h${G.W - 4}v30H2z"/><path fill="none" stroke="#5e0f28" stroke-width="7" d="M34 8C34-34 84-34 84 8"/><path fill="#5e0f28" d="M29 6h10v9H29zM79 6h10v9H79z"/></g>
+  <g transform="${g.right}"><path fill="#cf7ba0" d="M0 0h${G.D}v${G.H}H0z"/><path fill="#b8608a" d="M${G.D / 2} 0h${G.D / 2}v${G.H}H${G.D / 2}z"/><path fill="#a94f7b" d="M0 ${G.H}L${G.D / 2} ${G.H - 30}L${G.D} ${G.H}z" opacity=".55"/><path stroke="#f0b6cd" stroke-width="1" d="M${G.D / 2} 0v${G.H - 30}" opacity=".6"/></g>
+  <g transform="${g.front}">${art(G.W, G.H, '66 0 96 140')}<path fill="none" stroke="#fbd9e4" stroke-width="1.600" d="M.8.8h${G.W - 1.600}v${G.H - 1.600}H.8z"/>${brand(G.W / 2, 64, 17)}
+    <path fill="none" stroke="#000" stroke-opacity=".16" stroke-width="9" d="M37 11C33 66 44 101 62 101S91 66 87 11"/><path fill="none" stroke="#7a1636" stroke-width="8.500" d="M34 6C30 62 41 97 59 97S88 62 84 6"/><path fill="none" stroke="#b23a62" stroke-width="2" d="M32 8C28 60 38 94 58 94.500"/><path fill="#5e0f28" d="M28 2h12v9H28zM78 2h12v9H78z"/></g>
+  <path fill="#000" opacity=".2" d="M${b.foot(9)}z"/><path fill="#000" opacity=".22" d="M${b.foot(3)}z"/>
+  <g transform="${b.left}"><path fill="#c96a93" d="M0 0h${B.D}v${B.H}H0z"/><path fill="#a84673" opacity=".35" d="M0 0h${B.D}v${B.H}H0z"/><path fill="#e08fb1" d="M${B.D - 5} 0h5v${B.H}h-5z"/><path stroke="#8f3a60" stroke-width="1" d="M${B.D - 5} 0v${B.H}"/></g>
+  <g transform="${b.top}"><path fill="#f7c6d8" d="M0 0h${B.W}v${B.D}H0z"/><path fill="#fff" opacity=".28" d="M0 0h${B.W * .7}L${B.W * .4} ${B.D}H0z"/><path stroke="#dc93b2" stroke-width="1.200" d="M0 ${B.D - 5}h${B.W}"/></g>
+  <g transform="${b.front}">${art(B.W, B.H, '0 0 200 140')}<path fill="none" stroke="#fbd9e4" stroke-width="1.600" d="M.8.8h${B.W - 1.600}v${B.H - 1.600}H.8z"/>${brand(B.W / 2, 69, 28)}<path fill="#fff" opacity=".13" d="M0 0h${B.W * .62}L${B.W * .2} ${B.H}H0z"/></g></svg>`;
+};
 
 // ---------- 礼物二：红玫瑰苹果花束 ----------
 const bigRose = (x, y, r, a = 0) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${r / 20})"><circle r="20" fill="#7d0d1b"/><path fill="#b01526" d="M-19-6C-16-20 2-24 12-16C20-10 21 2 16 9C10 2 0-8-19-6z"/><path fill="#c81c2e" d="M-18-3C-8-14 8-10 14 0C16 9 8 19-4 19C-15 18-21 8-18-3z"/><path fill="#a01222" d="M-13-2C-6-10 6-8 10 1C11 8 4 14-4 13C-11 11-15 5-13-2z"/><path fill="#d92b3b" d="M-9 0C-4-6 4-5 7 1C7 6 2 9-3 8C-7 7-10 4-9 0z"/><path fill="none" stroke="#7d0d1b" stroke-width="1.600" stroke-linecap="round" d="M-4 2q3-4 6 0t-4 3"/><path fill="none" stroke="#ff8a8f" stroke-opacity=".6" stroke-width="1.400" stroke-linecap="round" d="M-15-7Q-4-17 9-13M-15 6q4 9 12 10"/></g>`;

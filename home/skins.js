@@ -86,7 +86,7 @@ SCENES.christmasAttic = () => {
     <path fill="none" stroke="#a86d45" stroke-width="15" stroke-linejoin="round" d="M-24 306L240-6l264 312"/><path stroke="#a86d45" stroke-width="11" d="M312 146h56"/>
     ${fir(beams)}${lamps(beams.filter((_, i) => i % 6 === 2))}${[10, 22, 34].map(i => berry(...L[i]) + berry(...R[i])).join('')}${ribbon(240, 16, .72)}
     
-    <path fill="#7a4a30" d="M0 356h480v14H0z"/><path fill="#b57d58" d="M0 370h480v110H0z"/><g stroke="#8a5639" stroke-width="2">${times(13, i => `<path d="M${240 + (i - 6) * 42} 370L${240 + (i - 6) * 112} 480"/>`)}</g>
+    {{board:250,296}}<path fill="#7a4a30" d="M0 356h480v14H0z"/><path fill="#b57d58" d="M0 370h480v110H0z"/><g stroke="#8a5639" stroke-width="2">${times(13, i => `<path d="M${240 + (i - 6) * 42} 370L${240 + (i - 6) * 112} 480"/>`)}</g>
     <ellipse cx="240" cy="432" rx="182" ry="36" fill="#a81a28"/><ellipse cx="240" cy="432" rx="164" ry="30" fill="none" stroke="#f2d9a6" stroke-width="3" stroke-dasharray="8 6"/><ellipse cx="240" cy="432" rx="140" ry="24" fill="none" stroke="#2f7f52" stroke-width="4"/>
     <g class="xbanner"><path fill="#8a0f1c" d="M138 206l-26 6 13 18-12 18 32-4zM342 206l26 6-13 18 12 18-32-4z"/><path fill="url(#xr2)" d="M128 199q112 24 224 0v42q-112 24-224 0z"/><path fill="none" stroke="url(#foil)" stroke-width="2.400" d="M129 204q111 24 222 0M129 236q111 24 222 0"/><path id="bp" fill="none" d="M130 233q110 23 220 0"/><text fill="#fff3d2" font-family="Great Vibes,cursive" font-size="36" text-anchor="middle"><textPath href="#bp" startOffset="50%">{{banner}}</textPath></text></g>
     <ellipse cx="342" cy="420" rx="88" ry="10" fill="#4a1a14" opacity=".35"/><path fill="#6b3f2c" d="M333 382h18v24h-18z"/><path fill="#a86d45" d="M312 392h60l-7 30h-46z"/><path fill="url(#round)" d="M312 392h60l-7 30h-46z"/><path fill="url(#foil)" d="M310 390h64v6h-64zM316 408h52v4h-52z"/>
@@ -99,11 +99,11 @@ SCENES.christmasAttic = () => {
 
 // 门上的半个花环，两扇门合起来是一整个
 const halfWreath = () => { const p = line(46, k => { const a = Math.PI * (.5 + k); return [200 + Math.cos(a) * 82, 252 + Math.sin(a) * 82]; }); return fir(p, 25, 7.5) + lamps(p.filter((_, i) => i % 8 === 4), 3.6) + [12, 22, 33].map(i => berry(...p[i], 1.5)).join('') + [6, 28, 40].map(i => bauble(...p[i], 9, i === 28 ? '#c8202f' : '#e2b45c')).join('') + berry(200, 170, 1.5) + ribbon(200, 334, 1.45); };
-// 门框上的松枝，按门的实际宽度画。蝴蝶结的红色渐变放在这里，因为它一直在页面上，换楼层也不会消失
+// 门框上的松枝，按门的实际宽度画
 const garlandFor = w => {
   const half = w / 2 - 30, swag = (x0, x1) => line(Math.round(half / 5), k => [x0 + (x1 - x0) * k, 10 + Math.sin(k * Math.PI) * 20]), side = x => line(17, k => [x + Math.sin(k * 6) * 2.5, 14 + k * 84]);
   const a = swag(8, half), b = swag(w - 8, w - half), c = side(8), d = side(w - 8), mid = s => s[Math.round(s.length / 2)];
-  return `<svg width="${w}" height="140" viewBox="0 0 ${w} 140"><defs><linearGradient id="xr1" x2="0" y2="1"><stop stop-color="#e8474c"/><stop offset="1" stop-color="#a61524"/></linearGradient></defs>${fir([...c], 14)}${fir([...d], 14)}${fir(a)}${fir(b)}${lamps([a, b, c, d].flatMap(s => s.filter((_, i) => i % 6 === 3)))}${[a, b].map(s => jingle(mid(s)[0], mid(s)[1] + 10, 1.05) + berry(...s[Math.round(s.length * .27)]) + berry(...s[Math.round(s.length * .76)])).join('')}${ribbon(16, 14, .62)}${ribbon(w - 16, 14, .62)}</svg>`;
+  return `<svg width="${w}" height="140" viewBox="0 0 ${w} 140">${fir([...c], 14)}${fir([...d], 14)}${fir(a)}${fir(b)}${lamps([a, b, c, d].flatMap(s => s.filter((_, i) => i % 6 === 3)))}${[a, b].map(s => jingle(mid(s)[0], mid(s)[1] + 10, 1.05) + berry(...s[Math.round(s.length * .27)]) + berry(...s[Math.round(s.length * .76)])).join('')}${ribbon(16, 14, .62)}${ribbon(w - 16, 14, .62)}</svg>`;
 };
 
 const SKINS = {
