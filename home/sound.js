@@ -46,6 +46,12 @@ const SOUND = (() => {
     observatory: (t, b) => { [220, 329.63, 440].forEach(f => tone(t, f, 4, .08, { attack: 1.2, wet: .8, bus: b })); [0, .35, .6, 1.1, 1.5, 2.1].forEach((d, i) => tone(t + d, [1760, 2637, 2217, 3520, 2960, 2637][i], 1.2, .1, { wet: 1, bus: b })); },   // 星光
     moongate: (t, b) => [[0, 293.66], [.09, 329.63], [.18, 392], [.27, 440], [.36, 493.88], [.45, 587.33], [1.2, 440], [1.6, 392], [2.05, 293.66]].forEach(([d, f]) => pluck(t + d, f, .15, b)),   // 古筝
     attic: (t, b) => [0, .5, 1, 1.5, 2, 2.5].forEach((d, i) => { tone(t + d, i % 2 ? 1050 : 1400, .07, .36, { type: 'triangle', to: i % 2 ? 700 : 950, wet: .5, bus: b }); air(t + d, .025, .5, { f: 2600, q: 1.5, bus: b }); }),   // 钟摆
+    // 圣诞皮肤：八音盒版《平安夜》，远处有雪橇铃
+    christmasAttic: (t, b) => {
+      [[0, 392], [.54, 440], [.72, 392], [1.08, 329.63], [2.16, 392], [2.7, 440], [2.88, 392], [3.24, 329.63], [4.32, 587.33], [5.04, 587.33], [5.4, 493.88], [6.48, 523.25], [7.2, 523.25], [7.56, 392]].forEach(([d, f]) => box(t + d, f * 2, .23, b));
+      [[0, 130.81], [1.08, 164.81], [2.16, 130.81], [3.24, 164.81], [4.32, 98], [5.4, 146.83], [6.48, 130.81], [7.56, 164.81]].forEach(([d, f]) => tone(t + d, f * 2, 1.5, .1, { type: 'triangle', attack: .03, wet: .5, bus: b }));
+      for (let i = 0; i < 12; i++) air(t + i * .36, .09, i % 3 ? .06 : .13, { type: 'highpass', f: 6500, wet: .5, bus: b });
+    },
   };
 
   return {
@@ -74,7 +80,8 @@ const SOUND = (() => {
       amb = ctx.createGain(); amb.gain.value = 1; amb.connect(out); PLACE[name]?.(t + .55, amb);
     }),
     enter: () => play(t => { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(t + i * .065, f, .9, .14, { wet: 1 })); air(t, .9, .2, { type: 'highpass', f: 1500, to: 6000, attack: .6, wet: .5 }); }),
-    unlock: () => { if (on && start() && ctx.state !== 'running') ctx.resume().catch(() => { }); },
+    // 第一次点页面时解锁声音；点在场景里就顺便把这一层的声音放出来
+    unlock: name => { if (!on || !start()) return; if (name) play(t => { amb = ctx.createGain(); amb.connect(out); PLACE[name]?.(t, amb); }); else if (ctx.state !== 'running') ctx.resume().catch(() => { }); },
     get on() { return on; },
     toggle() {
       on = !on; try { localStorage.setItem('zzsoq-sound', on ? 'on' : 'off'); } catch { }

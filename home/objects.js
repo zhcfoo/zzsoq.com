@@ -10,7 +10,7 @@ const balloon = (x, y, c, s, n) => `<g class="bob" style="animation-delay:${-n}s
 
 const digits = (year, x, y, size) => `<g font-family="Limelight,serif" font-size="${size}" text-anchor="middle" fill="url(#foil)"><text x="${x}" y="${y}" stroke="#fffaf0" stroke-width="5" stroke-linejoin="round">${year - BORN}</text><text x="${x}" y="${y}" stroke="#8f6a33" stroke-width=".7">${year - BORN}</text></g>`;
 const fire = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><circle cy="8" r="20" fill="url(#glow)"/><path class="flame" fill="#ffb347" d="M0-3q8 10 0 19q-8-9 0-19z"/><path class="flame" fill="#fff3c4" d="M0 5q3 5 0 10q-3-5 0-10z"/></g>`;
-const star = (x, y, r, f = 'url(#foil)') => `<path fill="${f}" d="M${x} ${y - r}l${r * .28} ${r * .62} ${r * .67} ${r * .08}-${r * .5} ${r * .45} ${r * .14} ${r * .67}-${r * .59}-${r * .33}-${r * .59} ${r * .33} ${r * .14}-${r * .67}-${r * .5}-${r * .45} ${r * .67}-${r * .08}z"/>`;
+const star = (x, y, r, f = 'url(#foil)') => `<path fill="${f}" d="M${Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90) * Math.PI / 180, q = i % 2 ? r * .42 : r; return `${(x + Math.cos(a) * q).toFixed(1)} ${(y + Math.sin(a) * q).toFixed(1)}`; }).join('L')}z"/>`;
 
 // 生日：每年一个不同的造型，蜡烛上的数字是岁数（年份 - BORN）。以后每年在这里加一个，没画到的年份轮流用
 const BIRTHDAY = [

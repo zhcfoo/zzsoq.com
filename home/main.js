@@ -6,7 +6,8 @@
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="#7a2b3f" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
 
-  let floors = [], cur = -1, busy = false, next = null, run = 0;
+  const skin = pickSkin();
+  let floors = [], cur = -1, busy = false, next = null, run = 0, scene = '';
 
   // ---- 楼层表盘 ----
   const angle = p => floors.length < 2 ? 0 : -68 + 136 * p / (floors.length - 1);
@@ -34,11 +35,11 @@
     return p.path ? `<a class="${cls}" href="${esc(p.path)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
   };
   const render = f => {
-    const all = Object.values(YEAR_SCENE), name = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length];
+    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], name = skin.scenes?.[base] || base;
     // 主角放中间，其他的分到两边
     const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
     const list = big.length ? [...rest.slice(0, half), ...big, ...rest.slice(half)] : rest;
-    view.innerHTML = `<svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]()}</svg>`
+    view.innerHTML = `<svg viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(skin.banner?.(skin.md)))}</svg>`
       + (list.length ? `<div class="row${f.top ? ` shelf${list.length === 4 || list.length > 6 ? ' four' : ''}` : ''}">${list.map(p => item(p, f.year)).join('')}</div>` : '<p class="note-card">按年份，去那一年看看</p>');
     view.classList.toggle('full', !!f.top && list.length > 4);
     const row = view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
@@ -46,6 +47,7 @@
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
     portal.setAttribute('aria-label', f.top ? '顶楼，常用功能' : `${f.year} 年`);
     clock();
+    scene = name;
     return name;
   };
   const clock = () => {
@@ -53,6 +55,12 @@
     if (h) { h.setAttribute('transform', `rotate(${t.getHours() * 30 + t.getMinutes() / 2})`); m.setAttribute('transform', `rotate(${t.getMinutes() * 6})`); }
   };
   setInterval(clock, 15000);
+
+  // ---- 节日皮肤的门饰 ----
+  if (skin.wreath) document.querySelectorAll('.door svg').forEach(s => s.insertAdjacentHTML('afterend', `<svg class="deco" viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice">${skin.wreath()}</svg>`));
+  const deck = () => { if (skin.garland) $('#deck').innerHTML = skin.garland(portal.offsetWidth + 34); };
+  deck(); addEventListener('resize', deck); addEventListener('load', deck);
+  root.dataset.skin = skin.id;
 
   // ---- 开关门和升降 ----
   const doors = open => { portal.classList.toggle('open', open); root.classList.toggle('opened', open); view.inert = !open; };
@@ -128,7 +136,7 @@
   // 声音开关
   const mute = $('#mute'), face = () => { mute.setAttribute('aria-pressed', SOUND.on); mute.setAttribute('aria-label', SOUND.on ? '关闭声音' : '打开声音'); };
   mute.addEventListener('click', () => { SOUND.toggle(); face(); }); face();
-  addEventListener('pointerup', SOUND.unlock, { once: true });
+  addEventListener('pointerup', e => SOUND.unlock(!e.target.closest('button,a') && portal.classList.contains('open') && !busy ? scene : ''), { once: true });
   document.addEventListener('visibilitychange', () => SOUND.sleep(document.hidden));
 
   addEventListener('pageshow', () => { root.classList.remove('go'); main.style.transform = ''; });
