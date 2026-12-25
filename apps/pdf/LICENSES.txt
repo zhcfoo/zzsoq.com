@@ -1,0 +1,5 @@
+lib/pdf.js, lib/pdf.worker.js, lib/cmaps, lib/fonts, lib/wasm, lib/iccs
+    PDF.js (pdfjs-dist 6.5.438, legacy build) - Mozilla - Apache License 2.0 - https://github.com/mozilla/pdf.js
+    fonts and wasm modules carry their own licences next to the files
+lib/pdf-lib.js
+    @cantoo/pdf-lib 2.11.1 - Andrew Dillon, Cantoo - MIT License - https://github.com/cantoo-scribe/pdf-lib
