@@ -26,16 +26,17 @@ h1{margin:0;font-size:20px}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #stage:has(#file:focus-visible){outline:3px solid var(--wine);outline-offset:3px}
 #out{display:block;max-width:100%;max-height:var(--tall);border-radius:4px;box-shadow:0 4px 16px rgb(60 30 30/.22);-webkit-touch-callout:default}
-#frame{--tall:min(45svh,560px);position:relative;border-radius:4px}#frame.crop{--tall:min(39svh,560px);touch-action:none;cursor:grab}#frame.crop #out{height:min(var(--tall),440px);width:auto}#live{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;pointer-events:none}
-#photo{padding:18px;display:grid;place-items:center}
+#frame{--tall:min(45svh,560px);position:relative;border-radius:4px}#frame.crop{--tall:min(34svh,560px);touch-action:none;cursor:grab}#frame.crop #out{height:min(var(--tall),440px);width:auto}#live{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;pointer-events:none}
+#stage:has(#photo:not([hidden])){min-height:0}
+#photo{padding:14px;display:grid;place-items:center}
 #cmp{justify-self:end;min-height:44px;color:var(--wine);font-size:14px;user-select:none;-webkit-user-select:none;touch-action:none}
 #busy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:rgb(255 250 244/.88);text-align:center;padding:20px}
 #bar{width:200px;height:8px;border-radius:4px;background:#f0d9d2;overflow:hidden}#bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--wine);transition:width .2s}
 #bar.wait i{width:36%;animation:slide 1.1s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(178%)}}
 .panel{display:grid;gap:12px}
 /* 尺寸 */
-#sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:0;margin:0;padding:4px;border-radius:24px;background:#f3dfd8}#sizes legend{position:absolute;clip-path:inset(50%)}
-#sizes label{position:relative;display:grid;place-items:center;min-height:42px;border-radius:21px;font-size:15px;line-height:1.2;color:#6b5751;cursor:pointer}#sizes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#sizes{display:grid;grid-template-columns:.8fr repeat(3,1fr);gap:4px;border:0;margin:0;padding:4px;border-radius:22px;background:#f3dfd8}#sizes .all{grid-row:span 2}#sizes legend{position:absolute;clip-path:inset(50%)}
+#sizes label{position:relative;display:grid;place-items:center;min-height:40px;border-radius:18px;font-size:15px;line-height:1.2;color:#6b5751;cursor:pointer}#sizes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 #sizes small{font-size:12px}#sizes label:has(:checked){background:#fffaf4;color:var(--wine);box-shadow:0 1px 4px rgb(120 50 60/.26)}#sizes label:has(:focus-visible){outline:3px solid var(--wine);outline-offset:2px}
 #zoom{margin:-4px 0;display:flex;align-items:center;gap:12px;font-size:14px;color:#6b5751}#zoom input{flex:1;height:32px;margin:0;accent-color:var(--wine);touch-action:none}
 #colors{display:flex;justify-content:space-between;gap:6px;border:0;margin:0;padding:0}
@@ -75,9 +76,13 @@ h1{margin:0;font-size:20px}
   <div class="panel">
     <div id="zoom" hidden><span>远</span><input type="range" min="0" max="100" step="1" aria-label="照片远近"><span>近</span></div>
     <fieldset id="sizes"><legend>尺寸</legend>
-      <label><input type="radio" name="size" value="full" checked>原尺寸</label>
+      <label class="all"><input type="radio" name="size" value="full" checked>原尺寸</label>
+      <label><input type="radio" name="size" value="s1">小一寸<small>22×32 毫米</small></label>
       <label><input type="radio" name="size" value="one">一寸<small>25×35 毫米</small></label>
+      <label><input type="radio" name="size" value="l1">大一寸<small>33×48 毫米</small></label>
+      <label><input type="radio" name="size" value="s2">小二寸<small>35×45 毫米</small></label>
       <label><input type="radio" name="size" value="two">二寸<small>35×49 毫米</small></label>
+      <label><input type="radio" name="size" value="l2">大二寸<small>35×53 毫米</small></label>
     </fieldset>
     <fieldset id="colors"><legend>底色</legend>
       <label><input type="radio" name="bg" value="#ffffff" data-n="white" checked><i style="--c:#fff"></i>白</label>
@@ -94,8 +99,11 @@ h1{margin:0;font-size:20px}
 <script>
 const $ = s => document.querySelector(s), MAX = 2600;   // 长边最多 2600 像素，够冲印，也不会把手机内存撑爆
 let worker = null, id = 0, person = null, original = '', result = '', bg = '#ffffff', bgName = 'white', drawing = 0;
-const SIZES = { one: { w: 295, h: 413, n: '1inch-' }, two: { w: 413, h: 579, n: '2inch-' } };   // 300 点每英寸下的像素，冲印和网上报名都用这个
-let size = null, source = null, head = null, view = null;   // view：裁剪框在照片上的位置 { x, y, h }
+const SIZES = {   // 300 点每英寸下的像素，冲印和网上报名都用这个
+  s1: { w: 260, h: 378, n: '1inch-small-' }, one: { w: 295, h: 413, n: '1inch-' }, l1: { w: 390, h: 567, n: '1inch-large-' },
+  s2: { w: 413, h: 531, n: '2inch-small-' }, two: { w: 413, h: 579, n: '2inch-' }, l2: { w: 413, h: 626, n: '2inch-large-' },
+};
+let size = null, source = null, head = null, view = null, mine = false;   // view：裁剪框在照片上的位置 { x, y, h }；mine：自己动手调过
 
 const say = (t, v) => { $('#busy').hidden = !t; if (!t) return; $('#say').textContent = t; $('#bar').classList.toggle('wait', v == null); $('#bar i').style.width = v == null ? '' : v * 100 + '%'; };
 const fail = t => { say(''); $('#msg').textContent = t; $('#msg').hidden = false; };
@@ -125,10 +133,10 @@ const range = () => {   // 人被照片边缘切到的那一侧，裁剪框不�
 };
 const keep = () => { const r = range(); view.h = Math.max(r.min, Math.min(r.max, view.h)); view.x = Math.max(r.x0, Math.min(r.x1 - view.h * r.a, view.x)); view.y = Math.max(r.y0, Math.min(r.y1 - view.h, view.y)); $('#zoom input').value = r.max > r.min ? 100 * Math.log(r.max / view.h) / Math.log(r.max / r.min) : 0; };
 const auto = () => {   // 头占六成高，头顶留一成；下面不够长就靠近一点
-  if (!size) { view = null; return; } let h = head.tall / .6; if (head.cut.b) h = Math.max(head.tall / .72, Math.min(h, (person.height - head.top) / .9));
+  mine = false; if (!size) { view = null; return; } let h = head.tall / .6; if (head.cut.b) h = Math.max(head.tall / .72, Math.min(h, (person.height - head.top) / .9));
   view = { h, x: head.cx - h * size.w / size.h / 2, y: head.top - h * .1 }; keep();
 };
-const zoomTo = (h, px = .5, py = .4) => { const a = size.w / size.h, r = range(); h = Math.max(r.min, Math.min(r.max, h)); view.x += (view.h - h) * a * px; view.y += (view.h - h) * py; view.h = h; keep(); };
+const zoomTo = (h, px = .5, py = .4) => { mine = true; const a = size.w / size.h, r = range(); h = Math.max(r.min, Math.min(r.max, h)); view.x += (view.h - h) * a * px; view.y += (view.h - h) * py; view.h = h; keep(); };
 const put = (c, w, h, pic) => { c.width = w; c.height = h; const x = c.getContext('2d'), k = h / view.h; x.fillStyle = bg; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(pic, -view.x * k, -view.y * k, person.width * k, person.height * k); return c; };
 const live = pic => { const c = $('#live'), b = $('#frame').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); put(c, Math.round(b.width * d), Math.round(b.height * d), pic); c.hidden = false; };
 const cropped = () => {   // 大图一次缩太多会发毛，先画大一点再一半一半地缩
@@ -164,14 +172,14 @@ $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.targ
 const color = (v, n) => { bg = v; bgName = n; if (person) paint(); };
 $('#colors').addEventListener('change', e => { if (e.target.type === 'radio') { $('#any').classList.remove('on'); color(e.target.value, e.target.dataset.n); } });
 $('#any input').addEventListener('input', e => { document.querySelectorAll('[name=bg]').forEach(r => { r.checked = false; }); $('#any').classList.add('on'); $('#any').style.setProperty('--c', e.target.value); color(e.target.value, 'color'); });
-$('#sizes').addEventListener('change', e => { const had = !!size; size = SIZES[e.target.value] || null; if (!person) return; if (size && had) keep(); else auto(); paint(); });
+$('#sizes').addEventListener('change', e => { const old = size; size = SIZES[e.target.value] || null; if (!person) return; if (size && old && mine) { view.x += view.h * (old.w / old.h - size.w / size.h) / 2; keep(); } else auto(); paint(); });   // 调过位置就保持人不动，没调过就重新摆
 $('#zoom input').addEventListener('input', e => { const r = range(); zoomTo(r.max * (r.min / r.max) ** (e.target.value / 100)); live(person); }); $('#zoom input').addEventListener('change', () => paint());
 const F = $('#frame'), touch = new Map(); let moved = false, start = null, later = 0;
 const grab = () => { const p = [...touch.values()], b = F.getBoundingClientRect(); start = { x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length, d: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0, b, v: { ...view } }; };
 F.addEventListener('pointerdown', e => { if (!size || e.button) return; F.setPointerCapture(e.pointerId); touch.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touch.size === 1) moved = false; grab(); });
 F.addEventListener('pointermove', e => {
   if (!touch.has(e.pointerId)) return; touch.set(e.pointerId, { x: e.clientX, y: e.clientY }); const p = [...touch.values()], x = p.reduce((s, q) => s + q.x, 0) / p.length, y = p.reduce((s, q) => s + q.y, 0) / p.length;
-  if (!moved && p.length < 2 && Math.hypot(x - start.x, y - start.y) < 4) return; moved = true; view = { ...start.v };
+  if (!moved && p.length < 2 && Math.hypot(x - start.x, y - start.y) < 4) return; moved = mine = true; view = { ...start.v };
   if (p.length > 1 && start.d) zoomTo(view.h * start.d / Math.max(20, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)), (start.x - start.b.left) / start.b.width, (start.y - start.b.top) / start.b.height);
   const k = view.h / start.b.height; view.x -= (x - start.x) * k; view.y -= (y - start.y) * k; keep(); live(person);
 });
