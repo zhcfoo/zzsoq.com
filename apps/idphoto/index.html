@@ -146,11 +146,13 @@ const cropped = () => {   // 大图一次缩太多会发毛，先画大一点再
 const dpi = async blob => { const b = new Uint8Array(await blob.arrayBuffer()); if (b[3] === 0xe0 && b[6] === 0x4a && b[7] === 0x46) { b[13] = 1; b[14] = b[16] = 1; b[15] = b[17] = 44; } return new Blob([b], { type: 'image/jpeg' }); };   // 写上每英寸 300 点，冲印时就是准确的毫米数
 const tell = () => { $('#note').textContent = !person || !size ? '照片只在你的手机上处理，不会上传' : view.h < size.h * .75 ? '原来的照片有点小，裁出来会不太清楚' : '手指拖动照片可以调整位置'; };
 
-const paint = async () => {
+let work = Promise.resolve(), working = 0;
+const paint = () => { working++; return work = doPaint().finally(() => { working--; }); };
+const doPaint = async () => {
   const n = ++drawing, c = document.createElement('canvas'); c.width = person.width; c.height = person.height;
   const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(person, 0, 0);
   let blob = await new Promise(r => (size ? cropped() : c).toBlob(r, 'image/jpeg', .95)); if (size) blob = await dpi(blob); if (n !== drawing) return;
-  if (result) URL.revokeObjectURL(result); result = URL.createObjectURL(blob);
+  if (result) { const old = result; setTimeout(() => URL.revokeObjectURL(old), 60e3); } result = URL.createObjectURL(blob);   // 旧图过一会儿再清，免得正在保存的那张断掉
   $('#out').src = result; await $('#out').decode().catch(() => { }); if (n !== drawing) return; $('#live').hidden = true; $('#frame').classList.toggle('crop', !!size); $('#zoom').hidden = !size; tell(); const a = $('#save'); a.href = result; a.download = `idphoto-${size ? size.n : ''}${bgName}.jpg`;   // 用英文名：中文名在有些浏览器里会丢掉 .jpg
 };
 
@@ -189,7 +191,9 @@ const peek = on => { if (size) { if (on) live(source); else $('#live').hidden = 
 $('#cmp').addEventListener('pointerdown', e => { e.target.setPointerCapture(e.pointerId); peek(true); });
 for (const t of ['pointerup', 'pointercancel']) $('#cmp').addEventListener(t, () => peek(false));
 $('#cmp').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); peek(true); } }); $('#cmp').addEventListener('keyup', () => peek(false)); $('#cmp').addEventListener('contextmenu', e => e.preventDefault());
-$('#save').addEventListener('click', () => { $('#note').textContent = '没存下来的话，长按上面的照片也能保存'; });
+$('#save').addEventListener('click', async e => {
+  if (working) { e.preventDefault(); while (working) await work.catch(() => { }); $('#save').click(); return; }   // 图还没画完：等画完再存
+  $('#note').textContent = '没存下来的话，长按上面的照片也能保存'; });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f?.type.startsWith('image/')) open(f); });
 </script>
 </body>
