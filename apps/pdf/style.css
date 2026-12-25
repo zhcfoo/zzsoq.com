@@ -1,4 +1,4 @@
-@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=17) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=18) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;--gold:#d9b877;--soft:#7d6a64;--paper:#fffaf4;--cn:"Site Serif","Songti SC","Noto Serif SC","STSong","SimSun",serif}
 *{box-sizing:border-box;min-width:0}
 html{min-height:100%;background:linear-gradient(180deg,#f8e0dd,#fdf3ec 46%,#fbeee6) fixed}

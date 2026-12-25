@@ -46,11 +46,35 @@ const cut = (img, a, aw, ah) => {
   let body = 0; for (let p = 0; p < alpha.length; p += 7) body += alpha[p]; return { out, share: body * 7 / alpha.length };
 };
 
+/* 从蒙版里找头：头顶、脖子、头的中心，还有人有没有被照片边缘切到。裁一寸、二寸时用来自动摆位置 */
+const find = (a, w, h, W, H) => {
+  const run = new Float32Array(h), mid = new Float32Array(h);
+  for (let y = 0; y < h; y++) { let best = 0, at = w / 2, s = -1; for (let x = 0; x <= w; x++) { const on = x < w && a[y * w + x] > .5; if (on && s < 0) s = x; if (!on && s >= 0) { if (x - s > best) { best = x - s; at = (x + s) / 2; } s = -1; } } run[y] = best; mid[y] = at; }
+  let top = 0; while (top < h - 1 && !(run[top] > w * .04 && run[Math.min(h - 1, top + 3)] > w * .04)) top++;
+  const wide = new Float32Array(h); for (let y = 0; y < h; y++) { let s = 0, n = 0; for (let k = -2; k < 3; k++) if (y + k >= top && y + k < h) { s += run[y + k]; n++; } wide[y] = n ? s / n : 0; }
+  // 从头顶往下找“宽、窄、又变宽”：一般是头、脖子、肩膀；扎了丸子头就先是发髻、发根、头，再往下才是脖子
+  const dip = from => {
+    let peak = 0; for (let y = from; y < h; y++) { if (wide[y] > peak) peak = wide[y]; if (y - from < peak * .6 || wide[y] > peak * .9) continue; let low = y; for (let k = y; k < h && wide[k] < peak * 1.15; k++) if (wide[k] < wide[low]) low = k; let after = 0; for (let k = low; k < Math.min(h, low + peak * 1.3); k++) after = Math.max(after, wide[k]); return { low, peak, after, thin: wide[low] }; } return null;
+  };
+  let neck = -1, head = 0, peak = 0; for (let y = top; y < h; y++) peak = Math.max(peak, wide[y]);
+  const one = dip(top), two = one && dip(one.low);
+  if (one && one.after > one.thin * 1.3) { neck = one.low; head = one.peak; }
+  const bun = two && (one.low - top) < one.peak * 1.2, long = two ? (two.low - one.low) / two.peak : 0;   // 发髻的高和宽差不多，头加脖子明显更高
+  if (bun && two.thin < two.peak * .85 && two.after > two.thin * 1.4 && two.peak < one.peak * 4.5 && long > .95 && long < 1.9) { neck = two.low; head = two.peak; }
+  if (neck < 0) {   // 长头发挡住脖子：找肩膀突然变宽的地方
+    const d = Math.max(3, Math.round(h * .04)); let g = 0, at = -1; for (let y = top + d; y < h - d; y++) { const v = wide[y + d] - wide[y]; if (y - top > wide[y] * .8 && v > g) { g = v; at = y; } }
+    head = at > 0 && g > w * .03 ? wide[at] : Math.min(peak, (h - top) * .62); neck = at > 0 && g > w * .03 ? at : top + head * 1.45;
+  }
+  const tall = Math.max(head * 1.1, Math.min(head * 1.95, neck - head * .1 - top)); let c = 0, n = 0; for (let y = top; y < Math.min(h, top + tall); y++) { c += mid[y] * run[y]; n += run[y]; }
+  const edge = f => { let k = 0; const m = 40; for (let i = 0; i < m; i++) k += f(i / m) > .5; return k > 0; }, X = t => Math.min(w - 1, t * w | 0), Y = t => Math.min(h - 1, t * h | 0);
+  return { top: top / h * H, tall: tall / h * H, cx: (n ? c / n : w / 2) / w * W, cut: { l: edge(t => a[Y(t) * w + 1]), r: edge(t => a[Y(t) * w + w - 2]), t: edge(t => a[w + X(t)]), b: edge(t => a[(h - 2) * w + X(t)]) } };
+};
+
 onmessage = async ({ data: m }) => {
   try {
     if (m.type === 'warm') { await ready(); postMessage({ type: 'ready' }); return; }
     await ready(); postMessage({ type: 'ready' });
     const a = await matte(m.rgb, m.w, m.h), { out, share } = cut(m.img, a, m.w, m.h);
-    postMessage({ type: 'done', id: m.id, share, width: m.img.width, height: m.img.height, pixels: out.buffer }, [out.buffer]);
+    postMessage({ type: 'done', id: m.id, share, frame: find(a, m.w, m.h, m.img.width, m.img.height), width: m.img.width, height: m.img.height, pixels: out.buffer }, [out.buffer]);
   } catch (e) { postMessage({ type: 'error', id: m.id, message: String(e?.message || e) }); }
 };

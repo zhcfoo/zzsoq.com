@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#f6dcda">
 <meta name="robots" content="noindex">
 <style>
-@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=17) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=18) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;--gold:#d9b877;--cn:"Site Serif","Songti SC","Noto Serif SC","STSong","SimSun",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -25,13 +25,19 @@ h1{margin:0;font-size:20px}
 #pick svg{width:112px;height:auto}#pick b{font-size:18px;color:#fff;background:var(--wine);border-radius:24px;padding:10px 26px}#pick small,.tip{font-size:14px;color:#7d6a64}
 #file{position:absolute;opacity:0;width:1px;height:1px}
 #stage:has(#file:focus-visible){outline:3px solid var(--wine);outline-offset:3px}
-#out{display:block;max-width:100%;max-height:min(51svh,560px);border-radius:4px;box-shadow:0 4px 16px rgb(60 30 30/.22);-webkit-touch-callout:default}
+#out{display:block;max-width:100%;max-height:var(--tall);border-radius:4px;box-shadow:0 4px 16px rgb(60 30 30/.22);-webkit-touch-callout:default}
+#frame{--tall:min(45svh,560px);position:relative;border-radius:4px}#frame.crop{--tall:min(39svh,560px);touch-action:none;cursor:grab}#frame.crop #out{height:min(var(--tall),440px);width:auto}#live{position:absolute;inset:0;width:100%;height:100%;border-radius:4px;pointer-events:none}
 #photo{padding:18px;display:grid;place-items:center}
 #cmp{justify-self:end;min-height:44px;color:var(--wine);font-size:14px;user-select:none;-webkit-user-select:none;touch-action:none}
 #busy{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:rgb(255 250 244/.88);text-align:center;padding:20px}
 #bar{width:200px;height:8px;border-radius:4px;background:#f0d9d2;overflow:hidden}#bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--wine);transition:width .2s}
 #bar.wait i{width:36%;animation:slide 1.1s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(178%)}}
-.panel{display:grid;gap:14px}
+.panel{display:grid;gap:12px}
+/* 尺寸 */
+#sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border:0;margin:0;padding:4px;border-radius:24px;background:#f3dfd8}#sizes legend{position:absolute;clip-path:inset(50%)}
+#sizes label{position:relative;display:grid;place-items:center;min-height:42px;border-radius:21px;font-size:15px;line-height:1.2;color:#6b5751;cursor:pointer}#sizes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#sizes small{font-size:12px}#sizes label:has(:checked){background:#fffaf4;color:var(--wine);box-shadow:0 1px 4px rgb(120 50 60/.26)}#sizes label:has(:focus-visible){outline:3px solid var(--wine);outline-offset:2px}
+#zoom{margin:-4px 0;display:flex;align-items:center;gap:12px;font-size:14px;color:#6b5751}#zoom input{flex:1;height:32px;margin:0;accent-color:var(--wine);touch-action:none}
 #colors{display:flex;justify-content:space-between;gap:6px;border:0;margin:0;padding:0}
 #colors legend{position:absolute;clip-path:inset(50%)}
 #colors label{position:relative;flex:1;display:grid;justify-items:center;gap:6px;font-size:14px;cursor:pointer}
@@ -62,12 +68,18 @@ h1{margin:0;font-size:20px}
       <b>选一张照片</b><small>正面、人脸清楚的效果最好</small>
     </label>
     <input id="file" type="file" accept="image/*">
-    <div id="photo" hidden><img id="out" alt="换好底色的照片"></div>
+    <div id="photo" hidden><div id="frame"><img id="out" alt="换好底色的照片" draggable="false"><canvas id="live" hidden></canvas></div></div>
     <div id="busy" role="status" hidden><span id="say"></span><div id="bar"><i></i></div></div>
   </div>
 
   <div class="panel">
-    <fieldset id="colors" disabled><legend>底色</legend>
+    <div id="zoom" hidden><span>远</span><input type="range" min="0" max="100" step="1" aria-label="照片远近"><span>近</span></div>
+    <fieldset id="sizes"><legend>尺寸</legend>
+      <label><input type="radio" name="size" value="full" checked>原尺寸</label>
+      <label><input type="radio" name="size" value="one">一寸<small>25×35 毫米</small></label>
+      <label><input type="radio" name="size" value="two">二寸<small>35×49 毫米</small></label>
+    </fieldset>
+    <fieldset id="colors"><legend>底色</legend>
       <label><input type="radio" name="bg" value="#ffffff" data-n="white" checked><i style="--c:#fff"></i>白</label>
       <label><input type="radio" name="bg" value="#438edb" data-n="blue"><i style="--c:#438edb"></i>蓝</label>
       <label><input type="radio" name="bg" value="#ff0000" data-n="red"><i style="--c:#f00"></i>红</label>
@@ -82,13 +94,15 @@ h1{margin:0;font-size:20px}
 <script>
 const $ = s => document.querySelector(s), MAX = 2600;   // 长边最多 2600 像素，够冲印，也不会把手机内存撑爆
 let worker = null, id = 0, person = null, original = '', result = '', bg = '#ffffff', bgName = 'white', drawing = 0;
+const SIZES = { one: { w: 295, h: 413, n: '1inch-' }, two: { w: 413, h: 579, n: '2inch-' } };   // 300 点每英寸下的像素，冲印和网上报名都用这个
+let size = null, source = null, head = null, view = null;   // view：裁剪框在照片上的位置 { x, y, h }
 
 const say = (t, v) => { $('#busy').hidden = !t; if (!t) return; $('#say').textContent = t; $('#bar').classList.toggle('wait', v == null); $('#bar i').style.width = v == null ? '' : v * 100 + '%'; };
 const fail = t => { say(''); $('#msg').textContent = t; $('#msg').hidden = false; };
 
 const boot = () => {
   if (worker) return; if (!window.DecompressionStream || !window.WebAssembly) return;
-  worker = new Worker('worker.js?v=1', { type: 'module' }); worker.loaded = false;
+  worker = new Worker('worker.js?v=2', { type: 'module' }); worker.loaded = false;
   worker.onerror = () => { worker = null; if (!$('#busy').hidden) fail('这个浏览器打不开抠图功能，换成手机自带的浏览器或 Chrome 试试'); };
   worker.onmessage = ({ data: m }) => {
     if (m.type === 'progress') { if (!$('#busy').hidden && !worker.loaded) say('第一次用，正在准备（约 16MB）', m.value); }
@@ -98,18 +112,38 @@ const boot = () => {
     else if (m.type === 'done') {
       if (m.share < .02) return fail('没认出照片里的人，换一张正面清楚的试试');
       person = document.createElement('canvas'); person.width = m.width; person.height = m.height; person.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(m.pixels), m.width, m.height), 0, 0);
-      paint().then(() => { say(''); $('#photo').hidden = $('#cmp').hidden = $('.go').hidden = false; $('#pick').hidden = true; $('#colors').disabled = false; });
+      head = m.frame; auto(); paint().then(() => { say(''); $('#photo').hidden = $('#cmp').hidden = $('.go').hidden = false; $('#pick').hidden = true; });
     }
   };
   worker.postMessage({ type: 'warm' });
 };
 
+/* ---------- 一寸、二寸 ---------- */
+const range = () => {   // 人被照片边缘切到的那一侧，裁剪框不能超出去，不然会露出切口；没切到的一侧可以补底色
+  const W = person.width, H = person.height, c = head.cut, r = { x0: c.l ? 0 : -W, x1: c.r ? W : 2 * W, y0: c.t ? 0 : -H, y1: c.b ? H : 2 * H }; r.a = size.w / size.h;
+  r.max = Math.min(r.y1 - r.y0, (r.x1 - r.x0) / r.a, head.tall * 3.4); r.min = Math.min(r.max, head.tall * .95); return r;
+};
+const keep = () => { const r = range(); view.h = Math.max(r.min, Math.min(r.max, view.h)); view.x = Math.max(r.x0, Math.min(r.x1 - view.h * r.a, view.x)); view.y = Math.max(r.y0, Math.min(r.y1 - view.h, view.y)); $('#zoom input').value = r.max > r.min ? 100 * Math.log(r.max / view.h) / Math.log(r.max / r.min) : 0; };
+const auto = () => {   // 头占六成高，头顶留一成；下面不够长就靠近一点
+  if (!size) { view = null; return; } let h = head.tall / .6; if (head.cut.b) h = Math.max(head.tall / .72, Math.min(h, (person.height - head.top) / .9));
+  view = { h, x: head.cx - h * size.w / size.h / 2, y: head.top - h * .1 }; keep();
+};
+const zoomTo = (h, px = .5, py = .4) => { const a = size.w / size.h, r = range(); h = Math.max(r.min, Math.min(r.max, h)); view.x += (view.h - h) * a * px; view.y += (view.h - h) * py; view.h = h; keep(); };
+const put = (c, w, h, pic) => { c.width = w; c.height = h; const x = c.getContext('2d'), k = h / view.h; x.fillStyle = bg; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(pic, -view.x * k, -view.y * k, person.width * k, person.height * k); return c; };
+const live = pic => { const c = $('#live'), b = $('#frame').getBoundingClientRect(), d = Math.min(3, devicePixelRatio || 1); put(c, Math.round(b.width * d), Math.round(b.height * d), pic); c.hidden = false; };
+const cropped = () => {   // 大图一次缩太多会发毛，先画大一点再一半一半地缩
+  let n = Math.max(0, Math.min(3, Math.floor(Math.log2(view.h / size.h)))), c = put(document.createElement('canvas'), size.w << n, size.h << n, person);
+  while (n--) { const s = document.createElement('canvas'); s.width = size.w << n; s.height = size.h << n; const x = s.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); c = s; } return c;
+};
+const dpi = async blob => { const b = new Uint8Array(await blob.arrayBuffer()); if (b[3] === 0xe0 && b[6] === 0x4a && b[7] === 0x46) { b[13] = 1; b[14] = b[16] = 1; b[15] = b[17] = 44; } return new Blob([b], { type: 'image/jpeg' }); };   // 写上每英寸 300 点，冲印时就是准确的毫米数
+const tell = () => { $('#note').textContent = !person || !size ? '照片只在你的手机上处理，不会上传' : view.h < size.h * .75 ? '原来的照片有点小，裁出来会不太清楚' : '手指拖动照片可以调整位置'; };
+
 const paint = async () => {
   const n = ++drawing, c = document.createElement('canvas'); c.width = person.width; c.height = person.height;
   const x = c.getContext('2d'); x.fillStyle = bg; x.fillRect(0, 0, c.width, c.height); x.drawImage(person, 0, 0);
-  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .95)); if (n !== drawing) return;
+  let blob = await new Promise(r => (size ? cropped() : c).toBlob(r, 'image/jpeg', .95)); if (size) blob = await dpi(blob); if (n !== drawing) return;
   if (result) URL.revokeObjectURL(result); result = URL.createObjectURL(blob);
-  $('#out').src = result; const a = $('#save'); a.href = result; a.download = `idphoto-${bgName}.jpg`;   // 用英文名：中文名在有些浏览器里会丢掉 .jpg
+  $('#out').src = result; await $('#out').decode().catch(() => { }); if (n !== drawing) return; $('#live').hidden = true; $('#frame').classList.toggle('crop', !!size); $('#zoom').hidden = !size; tell(); const a = $('#save'); a.href = result; a.download = `idphoto-${size ? size.n : ''}${bgName}.jpg`;   // 用英文名：中文名在有些浏览器里会丢掉 .jpg
 };
 
 const open = async file => {
@@ -117,7 +151,7 @@ const open = async file => {
   say('正在打开照片'); const url = URL.createObjectURL(file), im = new Image(); im.src = url;
   try { await im.decode(); } catch { URL.revokeObjectURL(url); return fail('这张照片打不开，换成 JPG 或 PNG 试试'); }
   if (mine !== id) return URL.revokeObjectURL(url);
-  if (original) URL.revokeObjectURL(original); original = url;
+  if (original) URL.revokeObjectURL(original); original = url; source = im;
   const k = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight)), W = Math.max(8, Math.round(im.naturalWidth * k)), H = Math.max(8, Math.round(im.naturalHeight * k));
   const draw = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, w, h); return x.getImageData(0, 0, w, h); };
   const s = Math.min(512 / Math.min(W, H), 1024 / Math.max(W, H)), w = Math.max(32, Math.round(W * s / 32) * 32), h = Math.max(32, Math.round(H * s / 32) * 32);
@@ -130,7 +164,20 @@ $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.targ
 const color = (v, n) => { bg = v; bgName = n; if (person) paint(); };
 $('#colors').addEventListener('change', e => { if (e.target.type === 'radio') { $('#any').classList.remove('on'); color(e.target.value, e.target.dataset.n); } });
 $('#any input').addEventListener('input', e => { document.querySelectorAll('[name=bg]').forEach(r => { r.checked = false; }); $('#any').classList.add('on'); $('#any').style.setProperty('--c', e.target.value); color(e.target.value, 'color'); });
-const peek = on => { $('#out').src = on ? original : result; };
+$('#sizes').addEventListener('change', e => { const had = !!size; size = SIZES[e.target.value] || null; if (!person) return; if (size && had) keep(); else auto(); paint(); });
+$('#zoom input').addEventListener('input', e => { const r = range(); zoomTo(r.max * (r.min / r.max) ** (e.target.value / 100)); live(person); }); $('#zoom input').addEventListener('change', () => paint());
+const F = $('#frame'), touch = new Map(); let moved = false, start = null, later = 0;
+const grab = () => { const p = [...touch.values()], b = F.getBoundingClientRect(); start = { x: p.reduce((s, q) => s + q.x, 0) / p.length, y: p.reduce((s, q) => s + q.y, 0) / p.length, d: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0, b, v: { ...view } }; };
+F.addEventListener('pointerdown', e => { if (!size || e.button) return; F.setPointerCapture(e.pointerId); touch.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (touch.size === 1) moved = false; grab(); });
+F.addEventListener('pointermove', e => {
+  if (!touch.has(e.pointerId)) return; touch.set(e.pointerId, { x: e.clientX, y: e.clientY }); const p = [...touch.values()], x = p.reduce((s, q) => s + q.x, 0) / p.length, y = p.reduce((s, q) => s + q.y, 0) / p.length;
+  if (!moved && p.length < 2 && Math.hypot(x - start.x, y - start.y) < 4) return; moved = true; view = { ...start.v };
+  if (p.length > 1 && start.d) zoomTo(view.h * start.d / Math.max(20, Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y)), (start.x - start.b.left) / start.b.width, (start.y - start.b.top) / start.b.height);
+  const k = view.h / start.b.height; view.x -= (x - start.x) * k; view.y -= (y - start.y) * k; keep(); live(person);
+});
+for (const t of ['pointerup', 'pointercancel']) F.addEventListener(t, e => { if (!touch.delete(e.pointerId)) return; if (touch.size) grab(); else if (moved) paint(); });
+F.addEventListener('wheel', e => { if (!size) return; e.preventDefault(); const b = F.getBoundingClientRect(); zoomTo(view.h * 1.0015 ** e.deltaY, (e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); live(person); clearTimeout(later); later = setTimeout(paint, 250); }, { passive: false });
+const peek = on => { if (size) { if (on) live(source); else $('#live').hidden = true; } else $('#out').src = on ? original : result; };
 $('#cmp').addEventListener('pointerdown', e => { e.target.setPointerCapture(e.pointerId); peek(true); });
 for (const t of ['pointerup', 'pointercancel']) $('#cmp').addEventListener(t, () => peek(false));
 $('#cmp').addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); peek(true); } }); $('#cmp').addEventListener('keyup', () => peek(false)); $('#cmp').addEventListener('contextmenu', e => e.preventDefault());
