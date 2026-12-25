@@ -4,7 +4,8 @@
 // 顶楼用过的样子，从旧到新。after：这一天过去之后才进“过去装修”；正在用的那套总是排第一张
 const PAST = [
   { skin: 'normal', name: '木阁楼' },
-  { skin: 'christmas', name: '2026 圣诞', after: '2026-12-26' },
+  { skin: 'christmas', name: '2026 圣诞', after: '2026-12-25' },
+  { skin: 'newyear', name: '2027 元旦', after: '2027-01-03' },
 ];
 
 // 给一段图里的编号都加前缀，这样同一页放好几幅画也不会互相串色
@@ -15,26 +16,27 @@ const scoped = (svg, pre) => {
 
 // ---------- 小黑板 ----------
 const dayMs = 864e5, midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-const boardLines = () => {
+const boardLines = skin => {   // skin：节日皮肤可以多写一行（note）
   const now = midnight(new Date()), at = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
   const born = at(DAYS.birthday); let next = new Date(now.getFullYear(), born.getMonth(), born.getDate()); if (next < now) next = new Date(now.getFullYear() + 1, born.getMonth(), born.getDate());
   const left = Math.round((next - now) / dayMs), age = next.getFullYear() - born.getFullYear();
   const words = { 今天: `${now.getMonth() + 1}月${now.getDate()}日 星期${'日一二三四五六'[now.getDay()]}`, 在一起: Math.round((now - at(DAYS.together)) / dayMs) + 1, 生日: left ? `离 ${age} 岁生日还有 ${left} 天` : `今天 ${age} 岁生日` };
-  return BOARD.lines.map(l => { const [color, text] = Array.isArray(l) ? l : ['', l]; return [color, String(text).replace(/\{([^}]+)\}/g, (m, k) => words[k] ?? m)]; });
+  const more = SKINS[skin]?.note?.(); return [...BOARD.lines.slice(0, 1), ...(more ? [more] : []), ...BOARD.lines.slice(1)].map(l => { const [color, text] = Array.isArray(l) ? l : ['', l]; return [color, String(text).replace(/\{([^}]+)\}/g, (m, k) => words[k] ?? m)]; });
 };
 const CHALK = { 白: '#f6f3ea', 黄: '#ffe38f', 粉: '#ffb9c6', 蓝: '#a9dcf2', 绿: '#b9e6b0' };
 const escText = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 // 墙上的缩略版，中心在 (x, y)
-const boardThumb = (x, y) => {
-  const L = boardLines().slice(0, 4);
+const boardThumb = (x, y, skin) => {
+  const L = boardLines(skin).slice(0, 4);
   return `<g id="board" transform="translate(${x} ${y})"><path fill="none" stroke="#7a5230" stroke-width="1.500" d="M-20-34L0-46l20 12"/><circle cy="-46" r="2.500" fill="url(#foil)"/><path fill="#000" opacity=".2" d="M-45-29h96v68h-96z"/><rect x="-49" y="-35" width="98" height="70" rx="3" fill="#9a6a40"/><path fill="#c08a5a" d="M-49-32q0-3 3-3h92q3 0 3 3l-5 2h-88z"/><rect x="-44" y="-30" width="88" height="60" fill="#2f4038"/><path fill="#fff" opacity=".05" d="M-44-30h60L-20 30h-24z"/>
     <g font-family="Chalk,cursive" text-anchor="middle"><text y="-15" font-size="13" fill="${CHALK.黄}">${escText(BOARD.title)}</text>${L.map(([c, t], i) => `<text y="${-1 + i * 10}" font-size="8.500" fill="${CHALK[c] || CHALK.白}">${escText(t)}</text>`).join('')}</g><path fill="#7a5230" d="M-30 35h60v4h-60z"/><path fill="#fff" d="M-22 32.500h9v3h-9z"/><path fill="#ffb9c6" d="M-8 32.500h7v3h-7z"/></g>`;
 };
 const DOODLE = {
   normal: `<path d="M14 16c-10-8-3-16 0-9 3-7 10 1 0 9zM30 30c-7-6-2-11 0-6 2-5 7 0 0 6z"/><path d="M286 14l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/><path d="M20 176q8-10 16 0t16 0M282 170a9 9 0 1 0 .1 0M282 164v-7M282 194v-7M294 177h7M263 177h7"/>`,
+  newyear: `<path stroke="#ffe38f" d="M28 14v-9M28 34v9M18 24H9M38 24h9M21 17l-6-6M35 17l6-6M21 31l-6 6M35 31l6 6"/><path stroke="#ffb9c6" d="M284 10v8M284 34v8M272 26h-6M302 26h-6M275 17l-4-4M293 17l4-4M275 35l-4 4M293 35l4 4"/><path d="M14 158h16q0 11-8 12t-8-12zM22 170v16M16 187h12"/><path stroke="#ffe38f" d="M16 162h12M34 152l3-4M37 160h5"/><path d="M286 160a17 17 0 1 0 .1 0M286 177v-11M286 177l7 4"/>`,
   christmas: `<path stroke="#b9e6b0" d="M28 8L14 28h8L10 46h36L34 28h8zM24 46v9h8v-9"/><path stroke="#ffe38f" d="M28 3v5M24 5h8"/><path d="M286 12v28M274 19l24 14M298 19l-24 14M280 14l6 6 6-6M280 38l6-6 6 6"/><path stroke="#ffb9c6" d="M16 192v-22a9 9 0 0 1 18 0v4M16 184l6-4M16 176l5-4"/><path d="M286 198a9 9 0 1 0-.1 0M286 180a6 6 0 1 0-.1 0"/><path stroke="#ffb9c6" d="M280 180h12"/>`,
 };
-const boardBig = skin => `<div class="slate"><div class="face"><svg viewBox="0 0 310 200" preserveAspectRatio="none" fill="none" stroke="#f6f3ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${DOODLE[skin] || DOODLE.normal}</svg><h2>${escText(BOARD.title)}</h2>${boardLines().map(([c, t]) => `<p style="color:${CHALK[c] || CHALK.白}">${escText(t)}</p>`).join('')}</div><div class="ledge"><i></i><i></i><i></i></div></div>`;
+const boardBig = skin => `<div class="slate"><div class="face"><svg viewBox="0 0 310 200" preserveAspectRatio="none" fill="none" stroke="#f6f3ea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${DOODLE[skin] || DOODLE.normal}</svg><h2>${escText(BOARD.title)}</h2>${boardLines(skin).map(([c, t]) => `<p style="color:${CHALK[c] || CHALK.白}">${escText(t)}</p>`).join('')}</div><div class="ledge"><i></i><i></i><i></i></div></div>`;
 
 // ---------- 左边：常用工具，应用抽屉 ----------
 // 图标都是 24×24 的白色线条；c 是底色。工具没写 icon 时用 link
@@ -84,5 +86,5 @@ const ROOMS = {
       const tag = c.firstElementChild, off = Math.max(0, (edge - x) / s); tag.style.transform = `translateX(${off.toFixed(1)}px)`; tag.style.width = `${Math.max(0, cw - off).toFixed(1)}px`; tag.style.opacity = d > 2.4 ? 0 : 1; edge = x + cw * s; }); };
     pile.addEventListener('scroll', () => requestAnimationFrame(lay), { passive: true }); lay();
   },
-  toast(view, text) { const t = view.querySelector('.toast'); if (!t) return; t.textContent = text; t.classList.add('on'); clearTimeout(t.off); t.off = setTimeout(() => t.classList.remove('on'), 1800); },
+  toast(view, text) { let t = view.querySelector('.toast'); if (!t) { t = document.createElement('p'); t.className = 'toast'; t.setAttribute('role', 'status'); view.append(t); t.getBoundingClientRect(); } t.textContent = text; t.classList.add('on'); clearTimeout(t.off); t.off = setTimeout(() => t.classList.remove('on'), 1800); },
 };

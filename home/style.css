@@ -46,7 +46,7 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 .app svg{width:29px;height:29px}.app:active>span{transform:scale(.9)}.app b{font-weight:600;text-align:center;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .soon>span{opacity:.55}.soon b{opacity:.65}
 .app:focus-visible>span,.card:focus-visible>span,.drawer header button:focus-visible,.switcher header button:focus-visible{outline:3px solid var(--wine);outline-offset:3px}
-.toast{position:absolute;left:50%;bottom:9%;margin:0;padding:9px 18px;border-radius:20px;background:rgb(59 48 45/.86);color:#fff;font-size:14px;white-space:nowrap;transform:translate(-50%,12px);opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{position:absolute;z-index:4;left:50%;bottom:9%;margin:0;padding:9px 18px;border-radius:20px;background:rgb(59 48 45/.86);color:#fff;font-size:14px;white-space:nowrap;transform:translate(-50%,12px);opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
 .pile{position:relative;flex:1;margin:0 -5.600%;overflow:auto hidden;scroll-snap-type:x mandatory;scrollbar-width:none;container-type:inline-size}.pile::-webkit-scrollbar{display:none}
 .stage{position:sticky;z-index:1;left:0;width:100%;height:100%;overflow:hidden}
 .track{position:absolute;top:0;height:1px}.track s{position:absolute;width:1px;height:1px;scroll-snap-align:start}
@@ -97,7 +97,7 @@ h1{z-index:3;margin:0 0 9px;text-align:center;font:400 27px/1 Limelight,serif;te
 #deck{transition:opacity .25s}#deck.swap{opacity:0}
 #deck svg{overflow:visible}
 .door svg.deco{position:absolute;inset:0;overflow:hidden}
-[data-skin=christmas] .note-card{bottom:calc(var(--u)*2);padding:6px 14px;font-size:14px}
+[data-skin=christmas] .note-card,[data-skin=newyear] .note-card{bottom:calc(var(--u)*2);padding:6px 14px;font-size:14px}
 
 /* 声音开关 */
 #mute,#fresh{position:absolute;z-index:6;top:8px;left:8px;width:44px;height:44px;padding:10px;border:0;border-radius:50%;background:rgb(255 250 243/.8);color:var(--wine);box-shadow:0 0 0 1px #d9b877;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -249,3 +249,26 @@ a.it:active>svg{transform:scale(.98)}
   #dial{position:absolute;margin:0;left:calc((50% - var(--w)/2 - 18px - var(--d))/2);top:calc(50% - 40px)}
   #keys{position:absolute;left:auto;right:calc((50% - var(--w)/2 - 18px - 76px)/2);top:50%;transform:translateY(-50%);margin:0;flex-direction:column;overflow:hidden auto;max-height:calc(100svh - 32px);padding:12px 10px}
 }
+
+/* 元旦皮肤：气球字轻轻晃，烟花一朵朵开，彩纸慢慢落 */
+.puff{animation:puff 3.4s ease-in-out var(--d,0s) infinite alternate}@keyframes puff{from{transform:translateY(1.500px) rotate(-1.200deg)}to{transform:translateY(-3px) rotate(1.500deg)}}
+.burst{animation:burst 4.6s cubic-bezier(.12,.8,.3,1) var(--d,0s) infinite}@keyframes burst{0%{transform:scale(.05);opacity:0}5%{opacity:1}38%{transform:scale(1);opacity:1}62%,100%{transform:scale(1.080) translateY(4px);opacity:0}}
+.pend{transform-origin:33px 78px;animation:pend 1.050s ease-in-out infinite alternate}@keyframes pend{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.conf path{animation:conf var(--t) linear var(--d) infinite}@keyframes conf{0%{transform:translate(var(--x),40px) rotate(0);opacity:0}8%{opacity:1}85%{opacity:1}100%{transform:translate(calc(var(--x) + 26px),440px) rotate(var(--r));opacity:0}}
+#sky{cursor:pointer}
+/* 时空隧道和烟花的画布 */
+#warp{position:absolute;display:block}body>#warp{position:fixed;z-index:20;left:0;top:0;cursor:pointer}
+#fw{position:absolute;inset:0;z-index:3;width:100%;height:100%;pointer-events:none}
+#skip{position:fixed;z-index:21;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));min-height:44px;padding:0 20px;border:0;border-radius:22px;background:rgb(30 10 26/.5);color:#fff4dc;box-shadow:inset 0 0 0 1px rgb(255 244 220/.4);font:600 15px/1 var(--cn);cursor:pointer}
+/* 出发前电梯失控：灯闪、门缝漏光、整个大堂发抖 */
+main{transition:filter .5s}.haywire main{filter:brightness(.8) saturate(1.150);animation:quake .11s linear infinite}@keyframes quake{0%,100%{transform:none}25%{transform:translate(1.500px,-1px)}75%{transform:translate(-1.500px,1px)}}
+.haywire .slit{animation:strobe .17s steps(2,jump-none) infinite}@keyframes strobe{from{background-color:#33141d}to{background-color:#ffe9b0}}
+.haywire #keys button{animation:strobe2 .3s steps(2,jump-none) infinite}.haywire #keys button:nth-child(2n){animation-delay:-.15s}@keyframes strobe2{from{filter:none}to{filter:brightness(1.350) saturate(1.400)}}
+.haywire #gate::after{content:"";position:absolute;z-index:6;left:50%;top:5%;bottom:3%;width:4px;margin-left:-2px;border-radius:2px;background:#fff8e2;box-shadow:0 0 14px 5px #ffdf9c,0 0 46px 12px rgb(255 190 110/.6);pointer-events:none;animation:seam 1.150s ease-in both}@keyframes seam{from{opacity:0;transform:scaleY(.1)}60%{opacity:.7}to{opacity:1;transform:none}}
+.haywire #portal.open~#deck{animation:none}.haywire:has(#portal.open) #gate::after{display:none}.haywire:has(#portal.open) main{animation:none;filter:none}
+.snap .door,.snap .door::after{transition:none!important;animation:none!important}
+.blink main{filter:brightness(1.600);opacity:.2;transition:.4s}
+/* 新多出来的一层：按钮弹出来，发着光，点过就平常了 */
+#keys .fresh{animation:gain .7s cubic-bezier(.3,1.700,.5,1) 1s both,shine 1.500s ease-in-out 1.800s infinite alternate}@keyframes gain{from{transform:scale(0) rotate(-40deg);min-width:0;width:0;padding:0;margin-left:-12px}to{transform:none}}@keyframes shine{to{box-shadow:0 0 0 2px #8a6330,0 0 20px 7px #ffd27a}}
+#dial text.fresh{animation:tw .5s ease-in-out 1s 4}
+button.it{border:0;padding:0;background:none;font:inherit;cursor:pointer}.soon-it.big b{font-size:17px}

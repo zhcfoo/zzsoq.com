@@ -9,7 +9,7 @@
   const text = doc => tool ? [...doc.querySelectorAll('body>header,body>main,body>footer,body>dialog')].map(e => e.outerHTML).join('\n') : '';
   const code = doc => [...doc.querySelectorAll('link[rel=stylesheet],script[src*="?v="]')].map(e => e.getAttribute('href') || e.getAttribute('src')).concat([...doc.querySelectorAll('script:not([src]),style:not([data-newver])')].map(s => s.textContent.trim())).join('\n');
   const asIs = text(document);   // 趁页面还没被脚本改动，先记下来
-  let mine = null, last = 0, found = false, sure = false;
+  let mine = null, last = 0, found = false, sure = false; const trip = !tool && window.TRIP;   // trip：换年的时空隧道，第一次来时用同一个提示条邀请
 
   if (tool) {
     document.head.insertAdjacentHTML('beforeend', `<style data-newver>
@@ -21,7 +21,10 @@
     document.body.append(tip);
   }
 
+  const show = t => { tip.firstElementChild.textContent = t; btn?.classList.add('new'); tip.hidden = false; requestAnimationFrame(() => tip.classList.add('in')); }, hide = () => { tip.classList.remove('in'); setTimeout(() => { if (!tip.classList.contains('in')) tip.hidden = true; }, 300); };
+  let left = !!trip; const leave = () => { left = false; hide(); btn.classList.remove('new'); trip.go(); };
   const reload = () => {
+    if (left && !found) return leave();
     if (!sure && window.WORKING?.()) { sure = true; tip.firstElementChild.textContent = '没保存的会丢掉，再点一次刷新'; return; }
     window.LEAVING = true; btn?.classList.add('spin'); if (typeof SOUND === 'object') SOUND.click(); setTimeout(() => location.reload(), btn ? 350 : 0);
   };
@@ -32,12 +35,14 @@
       const r = await fetch(location.pathname, { cache: 'no-store' }); if (!r.ok) return;
       const html = await r.text(); if (!/<main/.test(html)) return;   // 取到的不是这个网页（比如连着要登录的 Wi-Fi）
       const doc = new DOMParser().parseFromString(html, 'text/html'); if (text(doc) + code(doc) === mine) return;
-      found = true; btn?.classList.add('new'); btn?.setAttribute('aria-label', '有新版本，刷新网页'); tip.hidden = false; requestAnimationFrame(() => tip.classList.add('in'));
+      found = true; btn?.setAttribute('aria-label', '有新版本，刷新网页'); show('有新版本，点这里刷新');
     } catch { }   // 没网就算了，下次再查
   };
 
   btn?.addEventListener('click', reload);
-  tip.addEventListener('click', e => { if (e.target.closest('[data-later]')) { tip.classList.remove('in'); setTimeout(() => { tip.hidden = true; }, 300); } else reload(); });
+  tip.addEventListener('click', e => { if (e.target.closest('[data-later]')) hide(); else reload(); });
+  // 刚点过更新（网页是刷新出来的）就直接出发；平常打开先问一句
+  if (trip) { if (performance.getEntriesByType('navigation')[0]?.type === 'reload') setTimeout(leave, 300); else setTimeout(() => left && show(trip.label), 1900); }
   const start = () => { mine = asIs + code(document); setTimeout(check, 6000); setInterval(check, EVERY); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
   document.addEventListener('visibilitychange', check); addEventListener('pageshow', check); addEventListener('online', check);

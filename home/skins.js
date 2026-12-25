@@ -5,7 +5,7 @@
      from / to  生效日期（月-日，含首尾，按访客手机的日期）
      scenes     把哪个场景换成哪个，例如 { attic: 'christmasAttic' }
      banner     场景里横幅上的字
-     wreath     门上的装饰；garland  门框上的装饰。都可以不写
+     wreath     门上的装饰；garland  门框上的装饰；note  小黑板上多写的一行。都可以不写
 
    想提前看某套皮肤：网址后面加 ?skin=christmas；看平时的样子：?skin=normal
    想手动固定：把 index.html 里的 USE_SKIN 改成皮肤的名字                      */
@@ -110,7 +110,7 @@ const garlandFor = w => {
 const SKINS = {
   normal: {},
   christmas: {
-    from: '12-20', to: '12-26',
+    from: '12-20', to: '12-25',   // 第二天起换元旦，见 newyear.js
     scenes: { attic: 'christmasAttic' },
     banner: () => 'Merry Christmas',
     wreath: halfWreath, garland: garlandFor,

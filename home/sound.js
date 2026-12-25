@@ -46,6 +46,12 @@ const SOUND = (() => {
     observatory: (t, b) => { [220, 329.63, 440].forEach(f => tone(t, f, 4, .08, { attack: 1.2, wet: .8, bus: b })); [0, .35, .6, 1.1, 1.5, 2.1].forEach((d, i) => tone(t + d, [1760, 2637, 2217, 3520, 2960, 2637][i], 1.2, .1, { wet: 1, bus: b })); },   // 星光
     moongate: (t, b) => [[0, 293.66], [.09, 329.63], [.18, 392], [.27, 440], [.36, 493.88], [.45, 587.33], [1.2, 440], [1.6, 392], [2.05, 293.66]].forEach(([d, f]) => pluck(t + d, f, .15, b)),   // 古筝
     attic: (t, b) => [0, .5, 1, 1.5, 2, 2.5].forEach((d, i) => { tone(t + d, i % 2 ? 1050 : 1400, .07, .36, { type: 'triangle', to: i % 2 ? 700 : 950, wet: .5, bus: b }); air(t + d, .025, .5, { f: 2600, q: 1.5, bus: b }); }),   // 钟摆
+    // 元旦皮肤：八音盒版《友谊地久天长》第一句，远处有烟花
+    newyearAttic: (t, b) => {
+      [[0, 261.63], [.5, 349.23], [1.25, 349.23], [1.5, 349.23], [2, 440], [2.5, 392], [3.25, 349.23], [3.5, 392], [4, 440], [4.5, 349.23], [5.25, 349.23], [5.5, 440], [6, 523.25], [6.5, 587.33]].forEach(([d, f]) => box(t + d, f * 2, .23, b));
+      [[.5, 174.61], [1.5, 220], [2.5, 130.81], [3.5, 196], [4.5, 174.61], [5.5, 220], [6.5, 116.54]].forEach(([d, f]) => tone(t + d, f * 2, 1.5, .1, { type: 'triangle', attack: .03, wet: .5, bus: b }));
+      [.2, 2.1, 3.7, 5.2, 7.1].forEach((d, i) => { tone(t + d, 90 + i * 6, .5, .12, { to: 38, wet: .8, bus: b }); for (let k = 0; k < 6; k++) air(t + d + .12 + k * .07, .07, .035, { type: 'highpass', f: 5200 + k * 300, wet: .7, bus: b }); });
+    },
     // 圣诞皮肤：八音盒版《平安夜》，远处有雪橇铃
     christmasAttic: (t, b) => {
       [[0, 392], [.54, 440], [.72, 392], [1.08, 329.63], [2.16, 392], [2.7, 440], [2.88, 392], [3.24, 329.63], [4.32, 587.33], [5.04, 587.33], [5.4, 493.88], [6.48, 523.25], [7.2, 523.25], [7.56, 392]].forEach(([d, f]) => box(t + d, f * 2, .23, b));
@@ -92,11 +98,27 @@ const SOUND = (() => {
     gift: i => play(t => { [1047, 1319, 1568, 2093, 2637].forEach((f, k) => box(t + k * .07, f * (i ? 1.122 : 1), .13)); air(t, .8, .16, { type: 'highpass', f: 2000, to: 7000, attack: .5, wet: .6 }); }),
     // 铃儿响叮当，八音盒版
     carol: () => play(t => { if (amb) amb.gain.setTargetAtTime(0, t, .2); amb = ctx.createGain(); amb.connect(out); const q = .26; [[0, 659], [1, 659], [2, 659], [4, 659], [5, 659], [6, 659], [8, 659], [9, 784], [10, 523], [11.5, 587], [12, 659], [16, 698], [17, 698], [18, 698], [19.5, 698], [20, 698], [21, 659], [22, 659], [24, 784], [25, 784], [26, 698], [27, 587], [28, 523]].forEach(([b, f]) => box(t + b * q, f * 2, .2, amb)); for (let b = 0; b < 30; b++) air(t + b * q, .07, b % 2 ? .05 : .1, { type: 'highpass', f: 6500, wet: .5, bus: amb }); }),
+    // ---- 换年的时空隧道 ---- 时间从电梯失控算起，1.15 秒开门；from：中途才打开声音时，从哪一刻接着放
+    warp: (from = 0) => play(t0 => {
+      if (amb) { amb.gain.setTargetAtTime(0, t0, .15); amb = null; }
+      const at = (d, f) => { if (d >= from) f(t0 + d - from); }, G = 1.15, long = (a, b, f) => { const s = Math.max(a, from); if (b - s > .2) f(t0 + s - from, b - s); };
+      long(0, G + .2, (t, d) => { air(t, d, .6, { type: 'lowpass', f: 90, to: 260, attack: .4 }); tone(t, 42, d, .3, { type: 'sawtooth', to: 74, attack: .3 }); }); for (let i = 0, d = 0; d < G; i++, d += Math.max(.045, .16 - i * .012)) at(d, t => tone(t, 900 + i * 130, .06, .22, { type: 'square', to: 500, wet: .5 }));
+      at(G, t => { air(t, .95, .5, { f: 800, to: 420, q: 1.1, attack: .25, wet: .3 }); air(t, 1.6, .6, { f: 260, to: 1500, attack: .9, wet: .6 }); });
+      long(G, G + 4.7, (t, d) => { air(t, d, .34, { f: 420, to: 1300, q: .7, attack: .8, wet: .5 }); [110, 164.81, 220, 277.18].forEach((f, i) => tone(t, f, d + .4, .07, { type: i % 2 ? 'triangle' : 'sine', to: f * 1.5, glide: d, attack: 1, wet: .9 })); });
+      for (let d = G + .3, gap = .42; d < G + 3.5; d += gap, gap = Math.max(.085, gap * .87)) at(d, t => { tone(t, 1900, .05, .2, { type: 'triangle', to: 1200, wet: .5 }); air(t, .02, .3, { f: 3200, q: 1.5 }); });
+      [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24].forEach((n, i) => at(G + 1.1 + i * .2, t => box(t, 440 * 2 ** (n / 12), .085)));
+      for (let i = 0; i < 6; i++) at(G + 3.5 + i * .1, t => { tone(t, 240 + i * 26, .09, .4, { to: 120, wet: .4 }); air(t, .035, .7, { f: 2300, q: 1.2 }); });
+      at(G + 4.14, t => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => bell(t + i * .045, f, .26, 1.2)); tone(t, 70, .4, .5, { to: 40 }); });
+      long(G + 4.6, G + 5.75, (t, d) => { air(t, d, .8, { type: 'highpass', f: 400, to: 7000, attack: d * .9, wet: .5 }); tone(t, 180, d, .22, { to: 1500, attack: d * .8, wet: .6 }); });
+      at(G + 5.75, t => { tone(t, 110, 1.1, .8, { to: 32 }); air(t, 1.8, .6, { type: 'highpass', f: 3000, to: 1200, wet: .8 }); [1046.5, 1318.5, 1568, 2093, 2637, 3136].forEach((f, i) => box(t + .1 + i * .085, f, .15)); });
+      [6.3, 6.42].forEach(d => at(G + d - .55 + .0, t => { tone(t, 300, .12, .4, { to: 70 }); air(t, .1, .7, { type: 'lowpass', f: 2400, wet: .4 }); }));
+    }),
+    firework: (wait = 0) => play(s => { const t = s + wait; tone(t, 520, .72, .09, { to: 1700, attack: .1, wet: .5 }); air(t, .7, .1, { f: 900, to: 2600, attack: .3 }); const b = t + .75; tone(b, 130, .7, .6, { to: 36, wet: .5 }); air(b, .5, .5, { type: 'lowpass', f: 1600, to: 260, wet: .6 }); for (let i = 0; i < 14; i++) air(b + .18 + i * .055 + Math.random() * .03, .05, .13, { type: 'highpass', f: 4200 + Math.random() * 3000, wet: .6 }); }),
     whoosh: () => play(t => { air(t, .5, .6, { f: 300, to: 2200, attack: .1, wet: .5 }); tone(t, 180, .45, .2, { to: 900 }); }),
     enter: () => play(t => { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(t + i * .065, f, .9, .14, { wet: 1 })); air(t, .9, .2, { type: 'highpass', f: 1500, to: 6000, attack: .6, wet: .5 }); }),
     // 第一次碰屏幕时悄悄把声音打开，本身不出声；之后按按钮、换楼层、点东西才响
     unlock: () => { if (on && start() && ctx.state !== 'running') ctx.resume().catch(() => { }); },
-    get on() { return on; },
+    get on() { return on; }, get awake() { return !on || ctx?.state === 'running'; },
     toggle() {
       on = !on; try { localStorage.setItem('zzsoq-sound', on ? 'on' : 'off'); } catch { }
       if (ctx) out.gain.setTargetAtTime(on ? .75 : 0, ctx.currentTime, .04);
