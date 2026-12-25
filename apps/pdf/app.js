@@ -207,5 +207,6 @@ const GO = {
 $('#go').addEventListener('click', e => { const g = e.target.closest('[data-go]')?.dataset.go; if (g && pages.length) GO[g](); });
 $('#file').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; add(f); });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files.length) add(e.dataTransfer.files); });
-addEventListener('beforeunload', e => { if (pages.length && !dlg.querySelector('a[download]')) e.preventDefault(); });
+window.WORKING = () => pages.length > 0;
+addEventListener('beforeunload', e => { if (!window.LEAVING && pages.length && !dlg.querySelector('a[download]')) e.preventDefault(); });
 document.documentElement.dataset.ready = '1';

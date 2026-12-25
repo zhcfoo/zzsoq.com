@@ -2,12 +2,12 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>证件照换底色</title>
+<title>证件照工具</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6dcda">
 <meta name="robots" content="noindex">
 <style>
-@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=18) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Site Serif";src:url(../../home/serif-sc.woff2?v=19) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:light;--ink:#3b302d;--wine:#7a2b3f;--gold:#d9b877;--cn:"Site Serif","Songti SC","Noto Serif SC","STSong","SimSun",serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -59,7 +59,7 @@ h1{margin:0;font-size:20px}
 <main>
   <header>
     <a href="../../"><svg viewBox="0 0 12 20" width="9" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>主页</a>
-    <h1>证件照换底色</h1>
+    <h1>证件照工具</h1>
     <button id="cmp" type="button" hidden>按住看原图</button>
   </header>
 
@@ -96,6 +96,7 @@ h1{margin:0;font-size:20px}
     <p class="tip" id="note">照片只在你的手机上处理，不会上传</p>
   </div>
 </main>
+<script src="../../home/update.js?v=19"></script>
 <script>
 const $ = s => document.querySelector(s), MAX = 2600;   // 长边最多 2600 像素，够冲印，也不会把手机内存撑爆
 let worker = null, id = 0, person = null, original = '', result = '', bg = '#ffffff', bgName = 'white', drawing = 0;
@@ -169,6 +170,7 @@ const open = async file => {
   say(worker.loaded ? '正在抠图' : '正在准备'); worker.postMessage({ type: 'cut', id: mine, img, rgb, w, h }, [img.data.buffer, rgb.buffer]);
 };
 
+window.WORKING = () => !!person;   // 有新版本要刷新时，先问一句
 $('#file').addEventListener('click', boot);
 $('#file').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); });
 const color = (v, n) => { bg = v; bgName = n; if (person) paint(); };
