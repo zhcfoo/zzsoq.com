@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>文件压缩</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6dcda">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../base.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<header>
+  <a href="../../#tools"><svg viewBox="0 0 12 20" width="9" height="15" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2L2 10l8 8"/></svg>返回</a>
+  <h1>文件压缩</h1>
+  <button id="clear" type="button" hidden>清空</button>
+</header>
+
+<input id="file" type="file" accept="image/*,application/pdf,.pdf" multiple>
+<main>
+  <fieldset id="goal"><legend>压到多大以内</legend>
+    <label><input type="radio" name="goal" value="0" checked>自动</label>
+    <label><input type="radio" name="goal" value="200">200 KB</label>
+    <label><input type="radio" name="goal" value="500">500 KB</label>
+    <label><input type="radio" name="goal" value="1000">1 MB</label>
+    <label><input type="radio" name="goal" value="2000">2 MB</label>
+    <label><input type="radio" name="goal" value="own">自己填</label>
+    <div id="own" hidden><span>每个文件不超过</span><input id="num" type="number" inputmode="decimal" min="1" step="any" value="100" aria-label="大小"><select id="unit" aria-label="单位"><option value="1">KB</option><option value="1000">MB</option></select></div>
+  </fieldset>
+  <label id="pick" for="file">
+    <svg viewBox="0 0 150 110" aria-hidden="true"><g stroke="#d9b877" stroke-width="2"><path d="M12 14h40l14 14v68H12z" fill="#fff"/><path d="M52 14v14h14z" fill="#d9b877"/><path d="M106 48h20l10 10v38h-30z" fill="#fffdf9"/><path d="M126 48v10h10z" fill="#d9b877"/></g><circle cx="28" cy="46" r="5" fill="#f2b98f"/><path d="M18 82l14-19 9 11 7-8 12 16z" fill="#d97f8c"/><circle cx="114" cy="68" r="2.500" fill="#f2b98f"/><path d="M110 88l7-9 4 5 4-4 6 8z" fill="#d97f8c"/><path d="M76 72h18m-7-7l7 7-7 7" fill="none" stroke="#7a2b3f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <b>选图片或 PDF</b><small>可以一次选好几个</small>
+  </label>
+  <ul id="list" hidden></ul>
+  <p id="note">文件只在你的手机上处理，不会上传</p>
+</main>
+
+<footer id="bar" hidden><div class="two"><label class="act" for="file">再加几个</label><button type="button" class="act main" id="all">全部保存</button></div></footer>
+
+<div id="toast" role="status"><span></span><button type="button" hidden>撤销</button></div>
+<dialog id="box" aria-labelledby="title">
+  <div class="top"><h2 id="title"></h2><button type="button" id="shut" aria-label="关闭"><svg viewBox="0 0 12 12" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<script src="../../home/update.js?v=21"></script>
+<script src="../back.js?v=1"></script>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>
