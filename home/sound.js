@@ -1,5 +1,5 @@
 /* 音效：全部现场合成，不用下载音频文件。
-   浏览器规定要先点一下页面才能出声，所以刚打开时的那次开门没有声音。 */
+   刚打开网页时是安静的（浏览器也规定要先碰一下页面才能出声），之后的每个动作才有声音。 */
 const SOUND = (() => {
   let ctx, out, room, amb, hiss, on = true, hum;
   try { on = localStorage.getItem('zzsoq-sound') !== 'off'; } catch { }
@@ -94,8 +94,8 @@ const SOUND = (() => {
     carol: () => play(t => { if (amb) amb.gain.setTargetAtTime(0, t, .2); amb = ctx.createGain(); amb.connect(out); const q = .26; [[0, 659], [1, 659], [2, 659], [4, 659], [5, 659], [6, 659], [8, 659], [9, 784], [10, 523], [11.5, 587], [12, 659], [16, 698], [17, 698], [18, 698], [19.5, 698], [20, 698], [21, 659], [22, 659], [24, 784], [25, 784], [26, 698], [27, 587], [28, 523]].forEach(([b, f]) => box(t + b * q, f * 2, .2, amb)); for (let b = 0; b < 30; b++) air(t + b * q, .07, b % 2 ? .05 : .1, { type: 'highpass', f: 6500, wet: .5, bus: amb }); }),
     whoosh: () => play(t => { air(t, .5, .6, { f: 300, to: 2200, attack: .1, wet: .5 }); tone(t, 180, .45, .2, { to: 900 }); }),
     enter: () => play(t => { [784, 988, 1175, 1568, 1976, 2349].forEach((f, i) => tone(t + i * .065, f, .9, .14, { wet: 1 })); air(t, .9, .2, { type: 'highpass', f: 1500, to: 6000, attack: .6, wet: .5 }); }),
-    // 第一次点页面时解锁声音；点在场景里就顺便把这一层的声音放出来
-    unlock: name => { if (!on || !start()) return; if (name) play(t => { amb = ctx.createGain(); amb.connect(out); PLACE[name]?.(t, amb); }); else if (ctx.state !== 'running') ctx.resume().catch(() => { }); },
+    // 第一次碰屏幕时悄悄把声音打开，本身不出声；之后按按钮、换楼层、点东西才响
+    unlock: () => { if (on && start() && ctx.state !== 'running') ctx.resume().catch(() => { }); },
     get on() { return on; },
     toggle() {
       on = !on; try { localStorage.setItem('zzsoq-sound', on ? 'on' : 'off'); } catch { }

@@ -7,7 +7,7 @@
   const arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="#7a2b3f" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>';
 
   const today = pickSkin(); let skin = today;   // today：按日期该用的皮肤；skin：现在穿着的，翻看过去装修时会不同
-  let floors = [], cur = -1, busy = false, next = null, run = 0, scene = '';
+  let floors = [], cur = -1, busy = false, next = null, run = 0;
 
   // ---- 楼层表盘 ----
   const angle = p => floors.length < 2 ? 0 : -68 + 136 * p / (floors.length - 1);
@@ -60,7 +60,6 @@
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
     portal.setAttribute('aria-label', f.top ? '顶楼' : `${f.year} 年`);
     clock(); putCake(); SANTA.enter();
-    scene = name;
     return name;
   };
   const clock = () => {
@@ -198,7 +197,7 @@
   // 声音开关
   const mute = $('#mute'), face = () => { mute.setAttribute('aria-pressed', SOUND.on); mute.setAttribute('aria-label', SOUND.on ? '关闭声音' : '打开声音'); };
   mute.addEventListener('click', () => { SOUND.toggle(); face(); }); face();
-  addEventListener('pointerup', e => SOUND.unlock(!e.target.closest('button,a') && portal.classList.contains('open') && !busy ? scene : ''), { once: true });
+  for (const t of ['pointerup', 'touchend']) addEventListener(t, () => SOUND.unlock(), { once: true, passive: true });
   document.addEventListener('visibilitychange', () => SOUND.sleep(document.hidden));
 
   // 页面打开后，趁空闲先把蛋糕准备好
