@@ -43,7 +43,7 @@
     document.head.append(s);
   });
   const putCake = async () => { const spot = view.querySelector('[data-cake]'); if (!spot) return; const box = await loadCake(+spot.dataset.cake); if (box && spot.isConnected) spot.append(box); };
-  const render = f => {
+  const render = (f, room = 1) => {   // room：顶楼停在哪一间，0 常用工具，1 阁楼，2 过去装修
     const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], name = skin.scenes?.[base] || base;
     // 主角放中间，其他的分到两边
     const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
@@ -52,7 +52,7 @@
     if (f.top) {
       const old = skin.id !== today.id && (PAST.find(p => p.skin === skin.id) || { name: '以前的样子' });
       view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(today.id), skin.id)}</div>`;
-      const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth; ROOMS.wire(view); let at = 1;
+      const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth * room; ROOMS.wire(view); let at = room;
       rooms.addEventListener('scroll', () => { const k = Math.round(rooms.scrollLeft / rooms.clientWidth); if (k !== at) { at = k; SOUND.tick(); portal.setAttribute('aria-label', ['顶楼，常用工具', '顶楼', '顶楼，过去装修'][k]); } }, { passive: true });
     } else view.innerHTML = pic + `<div class="row">${list.map(p => item(p, f.year)).join('')}</div>`;
     const row = f.top ? null : view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
@@ -139,6 +139,8 @@
     busy = false; const n = next; next = null; if (n !== null && n !== cur) go(n);
   };
 
+  const used = () => { try { if (location.hash === '#tools') history.replaceState(null, '', '#top'); } catch { } };   // 用过就清掉，下次打开还是先到阁楼
+
   window.build = (pages, tools) => {
     run++; busy = false; next = null; root.classList.remove('up', 'down', 'go'); portal.classList.remove('jolt', 'land');
     const years = [...new Set(pages.map(p => p.year))].sort((a, b) => a - b);
@@ -148,7 +150,8 @@
     drawDial();
     const back = floors.findIndex(f => '#' + f.id === location.hash);
     cur = back >= 0 ? back : floors.length - 1;   // 默认停在顶楼；从页面返回时停在原来那层
-    doors(false); setPos(cur); light(cur); render(floors[cur]);
+    const drawer = location.hash === '#tools'; if (drawer) cur = floors.length - 1;   // 从小工具返回：直接停在常用工具
+    doors(false); setPos(cur); light(cur); render(floors[cur], drawer ? 0 : 1); used();
     const id = run; busy = true;
     setTimeout(() => { if (id === run) doors(true); }, 700);
     setTimeout(() => { if (id !== run) return; busy = false; const n = next; next = null; if (n !== null) go(n); }, 1650);
@@ -182,7 +185,8 @@
     const move = e.target.closest('[data-room]'), old = e.target.closest('[data-past]');
     if (move) return slide(+move.dataset.room);
     if (old || e.target.closest('[data-now]')) { const id = old ? old.dataset.past : today.id; if (id === skin.id) return slide(1); SOUND.click(); return change(id); }
-    if (e.target.closest('.app')) { SOUND.click(); if (e.target.closest('.soon')) ROOMS.toast(view, '这个还没放链接'); return; }
+    const app = e.target.closest('.app');
+    if (app) { SOUND.click(); if (app.matches('.soon')) ROOMS.toast(view, '这个还没放链接'); else if (!app.target) try { history.replaceState(null, '', '#tools'); } catch { } return; }
     if (e.target.closest('.attic #board')) return openBoard();
     const a = e.target.closest('a.it');
     if (!a || a.target || a.origin !== location.origin || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -200,5 +204,5 @@
   // 页面打开后，趁空闲先把蛋糕准备好
   addEventListener('load', () => setTimeout(() => { const y = Object.keys(PAGE_CAKE)[0]; if (y) loadCake(+y); }, 1200));
 
-  addEventListener('pageshow', () => { root.classList.remove('go'); main.style.transform = ''; });
+  addEventListener('pageshow', e => { if (e.persisted) used(); root.classList.remove('go'); main.style.transform = ''; });
 }
