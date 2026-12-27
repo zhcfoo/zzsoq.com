@@ -8,9 +8,9 @@
 
   // day：按日期该用的皮肤；today：现在当成“今天”的皮肤；skin：现在穿着的，翻看过去装修时会不同。
   // 换年的皮肤（有 trip 的）第一次出现时，today 先停在上一套，点了更新、穿过时空隧道才换成 day。网址加 ?trip=1 可以重看
-  const ask = new URLSearchParams(location.search), again = ask.has('trip'), day = again ? { id: 'newyear', md: pickSkin().md, ...SKINS.newyear } : pickSkin(), tag = `${day.id}-${NY.year()}-${day.edition || 1}`;
-  let gone = false; try { gone = localStorage.getItem('zzsoq-trip') === tag; } catch { }
-  let pending = !!day.trip && !ask.get('skin') && (again || !gone), arrived = false;
+  const ask = new URLSearchParams(location.search), again = ask.has('trip');
+  const tag = d => `${d.id}-${NY.year()}-${d.edition || 1}`, been = d => { try { return localStorage.getItem('zzsoq-trip') === tag(d); } catch { return false; } };
+  let day = again ? { id: 'newyear', md: pickSkin().md, ...SKINS.newyear } : pickSkin(), pending = !!day.trip && !ask.get('skin') && (again || !been(day)), arrived = false;
   let today = pending ? { id: day.trip, md: day.md, ...SKINS[day.trip] } : day, skin = today;
   let floors = [], cur = -1, busy = false, next = null, run = 0;
 
@@ -85,7 +85,8 @@
   };
   // 从页面按“返回”回来时，还穿着离开时那套；重新打开则按日期来
   let keep = ''; try { if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') keep = sessionStorage.getItem('zzsoq-skin') || ''; } catch { }
-  wear(Object.hasOwn(SKINS, keep) ? keep : today.id); addEventListener('resize', deck); addEventListener('load', deck);
+  if (keep && !ROOMS.list(today.id).some(p => p.skin === keep)) keep = '';   // 还没到日子的皮肤不能从这里漏出来
+  wear(keep || today.id); addEventListener('resize', deck); addEventListener('load', deck);
 
   // ---- 开关门和升降 ----
   const doors = open => {
@@ -164,7 +165,8 @@
     if (portal.classList.contains('open')) { doors(false); SOUND.close(); await wait(1150); }
     let place = '';
     const arrive = () => {
-      arrived = true; try { localStorage.setItem('zzsoq-trip', tag); } catch { }
+      arrived = true; if (!again) try { localStorage.setItem('zzsoq-trip', tag(day)); } catch { }   // 用 ?trip=1 提前看的不算数，到日子照样再走一次
+     
       root.classList.remove('haywire'); portal.classList.remove('jolt'); today = day; wear(day.id);
       portal.classList.add('snap'); portal.classList.remove('open', 'shutting'); root.classList.remove('opened'); view.inert = true; portal.getBoundingClientRect(); portal.classList.remove('snap');
       const had = new Set(floors.map(f => f.id)); lay(); cur = floors.length - 1; setPos(cur); light(cur); place = render(floors[cur]);
@@ -188,11 +190,18 @@
   const invite = async () => {
     if (!pending) return; const id = ++run; busy = true; next = null;
     if (portal.classList.contains('open')) { doors(false); await wait(1150); if (id !== run) return; }
-    root.classList.add('waiting'); const b = Object.assign(document.createElement('button'), { id: 'depart', type: 'button', innerHTML: `<b>${NY.year()} 的新装修到了</b><span>点一下，出发</span>` });
+    root.classList.add('waiting'); const b = Object.assign(document.createElement('button'), { id: 'depart', type: 'button', innerHTML: `<b>${NY.year()} 年到了</b><span>点一下，出发</span>` });
     const off = () => { b.remove(); root.classList.remove('waiting'); keys.removeEventListener('click', leave, true); }, leave = () => { off(); busy = false; run++; doors(true); };   // 不想去：按别的楼层就照常用
     b.addEventListener('click', () => { SOUND.click(); off(); trip(); }); keys.addEventListener('click', leave, true); $('#gate').append(b);
   };
-  window.TRIP = pending ? { label: `${NY.year()} 的新装修到了，点这里出发`, go: trip, invite } : null;
+  // 零点那一刻网页正开着：自己出发。手机锁着或在别的页面，就等切回来
+  const midnight = () => {
+    if (pending || arrived || busy || document.hidden || ask.get('skin')) return;
+    const d = pickSkin(); if (d.id === day.id || !d.trip || been(d)) return;
+    day = d; pending = true; SOUND.ready(250).then(ok => ok ? trip() : invite());
+  };
+  setInterval(midnight, 1000); document.addEventListener('visibilitychange', midnight);
+  window.TRIP = pending ? { label: `${NY.year()} 年到了，点这里出发`, go: trip, invite } : null;
   if (pending) setTimeout(WARP.load, 1500);
 
   window.build = (pages, tools) => {

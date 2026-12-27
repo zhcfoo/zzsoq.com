@@ -110,7 +110,7 @@ const garlandFor = w => {
 const SKINS = {
   normal: {},
   christmas: {
-    from: '12-20', to: '12-25',   // 第二天起换元旦，见 newyear.js
+    from: '12-20', to: '12-26',
     scenes: { attic: 'christmasAttic' },
     banner: () => 'Merry Christmas',
     wreath: halfWreath, garland: garlandFor,
