@@ -172,19 +172,27 @@
     };
     if (calm.matches) { root.classList.add('blink'); await wait(420); arrive(); root.classList.remove('blink'); }   // 设了“减少动态效果”的手机：只淡一下
     else {
-      const t0 = performance.now(), top = floors.length - 1, late = () => SOUND.warp((performance.now() - t0) / 1000 + .05);
-      SOUND.warp(); setTimeout(() => { if (!SOUND.awake && root.classList.contains('haywire')) addEventListener('pointerup', late, { once: true }); }, 420);   // 浏览器还不让出声：碰一下屏幕就从这一刻接上
+      const t0 = performance.now(), top = floors.length - 1, wake = () => SOUND.unlock();
+      SOUND.warp(() => (performance.now() - t0) / 1000); for (const t of ['pointerup', 'touchend']) addEventListener(t, wake, { passive: true });   // 还没放行的话，碰一下屏幕就接上
       root.classList.add('haywire'); portal.classList.add('jolt');
       const spin = t => { if (!root.classList.contains('haywire')) return; const k = (t - t0) / 1000; setPos(top * (.5 + .62 * Math.sin(1.570 + k * k * 11))); requestAnimationFrame(spin); }; requestAnimationFrame(spin);
       await wait(1150);
       let there; const landed = new Promise(r => { there = r; });
-      WARP.run({ from: y - 1, to: y, view, box: view.getBoundingClientRect(), arrive() { arrive(); there(); } }); doors(true); await landed; removeEventListener('pointerup', late);
+      WARP.run({ from: y - 1, to: y, view, box: view.getBoundingClientRect(), arrive() { arrive(); there(); } }); doors(true); await landed; for (const t of ['pointerup', 'touchend']) removeEventListener(t, wake);
     }
     await wait(1000); SOUND.ding(true); await wait(850);
     doors(true); SOUND.open(place); await wait(900);
     busy = false; const n = next; next = null; if (n !== null && n !== cur) go(n);
   };
-  window.TRIP = pending ? { label: `${NY.year()} 的新装修到了，点这里出发`, go: trip } : null;
+  // 刚点过更新，但手机还不让出声：门先关着，放一个大按钮，点一下再出发，声音就能从头放到尾
+  const invite = async () => {
+    if (!pending) return; const id = ++run; busy = true; next = null;
+    if (portal.classList.contains('open')) { doors(false); await wait(1150); if (id !== run) return; }
+    root.classList.add('waiting'); const b = Object.assign(document.createElement('button'), { id: 'depart', type: 'button', innerHTML: `<b>${NY.year()} 的新装修到了</b><span>点一下，出发</span>` });
+    const off = () => { b.remove(); root.classList.remove('waiting'); keys.removeEventListener('click', leave, true); }, leave = () => { off(); busy = false; run++; doors(true); };   // 不想去：按别的楼层就照常用
+    b.addEventListener('click', () => { SOUND.click(); off(); trip(); }); keys.addEventListener('click', leave, true); $('#gate').append(b);
+  };
+  window.TRIP = pending ? { label: `${NY.year()} 的新装修到了，点这里出发`, go: trip, invite } : null;
   if (pending) setTimeout(WARP.load, 1500);
 
   window.build = (pages, tools) => {

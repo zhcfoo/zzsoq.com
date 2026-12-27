@@ -89,7 +89,7 @@ const NY = {
 
   SKINS.newyear = {
     from: '12-26', to: '01-03',
-    trip: 'christmas', edition: 3,   // trip：第一次换上时先穿着这一套，点了更新再穿过时空隧道，见 main.js 的 trip。edition 加一，大家会再走一次
+    trip: 'christmas', edition: 4,   // trip：第一次换上时先穿着这一套，点了更新再穿过时空隧道，见 main.js 的 trip。edition 加一，大家会再走一次
     scenes: { attic: 'newyearAttic' }, banner: () => T.text, wreath: door, garland: strings,
     note: () => { const d = new Date(), y = NY.year(d), left = Math.round((new Date(y, 0, 1) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5); return ['黄', left > 0 ? `离 ${y} 年还有 ${left} 天` : `${y} 年的第 ${1 - left} 天`]; },   // 小黑板上多写的一行
   };

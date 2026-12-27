@@ -41,8 +41,8 @@
 
   btn?.addEventListener('click', reload);
   tip.addEventListener('click', e => { if (e.target.closest('[data-later]')) hide(); else reload(); });
-  // 刚点过更新（网页是刷新出来的）就直接出发；平常打开先问一句
-  if (trip) { if (performance.getEntriesByType('navigation')[0]?.type === 'reload') setTimeout(leave, 300); else setTimeout(() => left && show(trip.label), 1900); }
+  // 刚点过更新（网页是刷新出来的）：能出声就直接出发，不能出声就在门上放个大按钮。平常打开只用提示条问一句
+  if (trip) { if (performance.getEntriesByType('navigation')[0]?.type === 'reload') SOUND.ready().then(ok => { if (ok) return leave(); left = false; trip.invite(); }); else setTimeout(() => left && show(trip.label), 1900); }
   const start = () => { mine = asIs + code(document); setTimeout(check, 6000); setInterval(check, EVERY); };
   if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start); else start();
   document.addEventListener('visibilitychange', check); addEventListener('pageshow', check); addEventListener('online', check);
