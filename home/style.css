@@ -271,4 +271,3 @@ main{transition:filter .5s}.haywire main{filter:brightness(.8) saturate(1.150);a
 /* 新多出来的一层：按钮弹出来，发着光，点过就平常了 */
 #keys .fresh{animation:gain .7s cubic-bezier(.3,1.700,.5,1) 1s both,shine 1.500s ease-in-out 1.800s infinite alternate}@keyframes gain{from{transform:scale(0) rotate(-40deg);min-width:0;width:0;padding:0;margin-left:-12px}to{transform:none}}@keyframes shine{to{box-shadow:0 0 0 2px #8a6330,0 0 20px 7px #ffd27a}}
 #dial text.fresh{animation:tw .5s ease-in-out 1s 4}
-button.it{border:0;padding:0;background:none;font:inherit;cursor:pointer}.soon-it.big b{font-size:17px}

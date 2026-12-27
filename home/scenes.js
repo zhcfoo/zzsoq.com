@@ -49,6 +49,20 @@ const SCENES = {
     ${[52, 400].map(x => `<path fill="url(#sc)" d="M${x} 60h28v314h-28z"/><path fill="#fff" d="M${x - 8} 50h44v12h-44zM${x - 8} 366h44v12h-44z"/><path stroke="#cfc6ba" d="M${x + 9} 64v300M${x + 18} 64v300"/>`).join('')}
     ${times(12, i => `<path fill="${i % 2 ? '#fff6e8' : '#ef7f6a'}" d="M${i * 40} 0h40v46a20 14 0 0 1-40 0z"/>`)}<path fill="#000" opacity=".08" d="M0 0h480v14H0z"/>`,
 
+  // 还没做好的年份：一道拉着的幕布，前面立着“敬请期待”
+  soon: year => { const fold = (x, w, i) => `<path fill="url(#cf${i % 2})" d="M${x} 40h${w}q${i % 2 ? 5 : -5} 170 0 336h${-w}q${i % 2 ? -5 : 5}-168 0-336z"/>`; return `
+    <defs><linearGradient id="cf0"><stop stop-color="#cfa9a0"/><stop offset=".3" stop-color="#f7dcd3"/><stop offset=".62" stop-color="#ecc6bc"/><stop offset="1" stop-color="#b98a82"/></linearGradient><linearGradient id="cf1"><stop stop-color="#c49a91"/><stop offset=".42" stop-color="#fbe6de"/><stop offset="1" stop-color="#bf9189"/></linearGradient>
+      <linearGradient id="cv" x2="0" y2="1"><stop stop-color="#f4d6cc"/><stop offset="1" stop-color="#cda298"/></linearGradient><radialGradient id="cs" cx=".5" cy=".5" r=".5"><stop stop-color="#fff6dc" stop-opacity=".85"/><stop offset="1" stop-color="#fff2cc" stop-opacity="0"/></radialGradient></defs>
+    <path fill="#a87f78" d="M0 0h480v380H0z"/>${times(16, i => fold(i * 30, 31, i))}<path fill="#5a2a2a" opacity=".3" d="M239 40h3v336h-3z"/>
+    <ellipse cx="240" cy="236" rx="170" ry="190" fill="url(#cs)"/>
+    <path fill="none" stroke="#c99a4e" stroke-width="5" d="M0 370h480"/><path fill="none" stroke="#f0d08a" stroke-width="7" stroke-dasharray="2.500 3" d="M0 376h480"/>
+    <path fill="url(#cv)" d="M0 0h480v42${times(8, () => 'q-30 44-60 0')}z"/><path fill="none" stroke="#c99a4e" stroke-width="4" d="M480 42${times(8, () => 'q-30 44-60 0')}"/>${times(7, i => `<path fill="#c99a4e" d="M${56 + i * 60} 44h8l3 24h-14z"/><circle cx="${60 + i * 60}" cy="42" r="6" fill="url(#foil)"/>`)}
+    <path fill="#b57d58" d="M0 380h480v100H0z"/><path fill="#7a4a30" d="M0 378h480v8H0z"/><g stroke="#8a5639" stroke-width="2">${times(13, i => `<path d="M${240 + (i - 6) * 42} 386L${240 + (i - 6) * 112} 480"/>`)}</g><ellipse cx="240" cy="436" rx="150" ry="26" fill="#fff2cc" opacity=".28"/>
+    <ellipse cx="240" cy="440" rx="104" ry="10" fill="#3a1a12" opacity=".3"/><g stroke="#8a5639" stroke-width="7" stroke-linecap="round"><path d="M184 300l-26 138M296 300l26 138M240 320v112"/></g>
+    <path fill="#5e3a22" opacity=".3" d="M126 200h236v128H126z"/><path fill="url(#foil)" d="M120 192h240v128H120z"/><path fill="#fffaf0" d="M130 202h220v108H130z"/><path fill="none" stroke="#d9b877" stroke-width="1.500" d="M137 209h206v94H137z"/>
+    <g text-anchor="middle"><text x="240" y="248" font-family="Limelight,serif" font-size="36" fill="#7a2b3f">${year}</text><text x="246" y="289" font-family="Site Serif,serif" font-weight="600" font-size="27" letter-spacing="6" fill="#3b302d">敬请期待</text></g>
+    ${star(152, 224, 6, '#d9b877')}${star(328, 224, 6, '#d9b877')}`; },
+
   // 2028 玻璃花房：穹顶、吊篮、蝴蝶
   greenhouse: () => `
     <defs>

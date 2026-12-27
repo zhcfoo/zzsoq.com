@@ -37,10 +37,6 @@
   const item = (p, year) => {
     const pic = p.img ? `<img src="${esc(p.img)}" alt="">` : `<svg viewBox="0 0 220 260" aria-hidden="true">${(ART[p.art] || ART.gift)(year)}</svg>`, live = p.art === 'birthday' && !p.img && PAGE_CAKE[year];
     const inner = `${live ? `<span class="live" data-cake="${year}">${pic}</span>` : pic}<b>${esc(p.name)}${p.big ? arrow : ''}</b>`, cls = p.big ? 'it big' : 'it';
-    if (p.soon) {   // 还没到日子的生日：写上还有几天，点了说哪天开
-      const [, m, d] = DAYS.birthday.split('-').map(Number), left = Math.ceil((new Date(year, m - 1, d) - Date.now()) / 864e5);
-      return `<button class="${cls} soon-it" type="button" data-soon="${m} 月 ${d} 日再来开门">${pic}<b>${esc(p.name)}${left > 0 ? `，还有 ${left} 天` : ''}</b></button>`;
-    }
     return p.path ? `<a class="${cls}" href="${esc(p.path)}">${inner}</a>` : `<span class="${cls}">${inner}</span>`;
   };
   // 生日页的蛋糕只画一次，换楼层时整个搬来搬去，免得动画越积越多
@@ -53,21 +49,21 @@
   });
   const putCake = async () => { const spot = view.querySelector('[data-cake]'); if (!spot) return; const box = await loadCake(+spot.dataset.cake); if (box && spot.isConnected) spot.append(box); };
   const render = (f, room = 1) => {   // room：顶楼停在哪一间，0 常用工具，1 阁楼，2 过去装修
-    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], name = skin.scenes?.[base] || base;
+    const all = Object.values(YEAR_SCENE), base = f.top ? 'attic' : YEAR_SCENE[f.year] || all[(((f.year - 2026) % all.length) + all.length) % all.length], wait = !f.top && f.items.every(p => p.soon), name = wait ? 'soon' : skin.scenes?.[base] || base;   // wait：这一年还没做好，只有幕布
     // 主角放中间，其他的分到两边
     const big = f.items.filter(p => p.big), rest = f.items.filter(p => !p.big), half = Math.ceil(rest.length / 2);
     const list = big.length ? [...rest.slice(0, half), ...big, ...rest.slice(half)] : rest;
-    const pic = `<svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name]().replace('{{banner}}', () => esc(skin.banner?.(skin.md))).replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y, skin.id))}</svg>`;
+    const pic = `<svg class="bg" viewBox="0 0 480 480" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${SCENES[name](f.year).replace('{{banner}}', () => esc(skin.banner?.(skin.md))).replace(/\{\{board:([\d.]+),([\d.]+)\}\}/, (_, x, y) => boardThumb(+x, +y, skin.id))}</svg>`;
     if (f.top) {
       const old = skin.id !== today.id && (PAST.find(p => p.skin === skin.id) || { name: '以前的样子' });
       view.innerHTML = `<div class="rooms">${ROOMS.tools(f.items)}<div class="pane-room attic${old ? ' old' : ''}">${pic}${old ? `<button class="note-card back" type="button" data-now>${esc(old.name)} · 回到现在</button>` : '<p class="note-card">按年份，去那一年看看</p>'}<button class="side l" type="button" data-room="0">${chev(-1)}常用工具</button><button class="side r" type="button" data-room="2">过去装修${chev(1)}</button></div>${ROOMS.past(ROOMS.list(today.id), skin.id)}</div>`;
       const rooms = view.firstChild; rooms.scrollLeft = rooms.clientWidth * room; ROOMS.wire(view); let at = room;
       rooms.addEventListener('scroll', () => { const k = Math.round(rooms.scrollLeft / rooms.clientWidth); if (k !== at) { at = k; SOUND.tick(); portal.setAttribute('aria-label', ['顶楼，常用工具', '顶楼', '顶楼，过去装修'][k]); } }, { passive: true });
-    } else view.innerHTML = pic + `<div class="row">${list.map(p => item(p, f.year)).join('')}</div>`;
-    const row = f.top ? null : view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
+    } else view.innerHTML = wait ? pic : pic + `<div class="row">${list.map(p => item(p, f.year)).join('')}</div>`;
+    const row = f.top || wait ? null : view.querySelector('.row'), star = view.querySelector('.big') || view.querySelectorAll('.it')[Math.floor(list.length / 2)];
     if (row && star) row.scrollLeft = star.offsetLeft + star.offsetWidth / 2 - row.clientWidth / 2;
     if (row && !big.length && row.scrollWidth > row.clientWidth) row.scrollLeft = 0;
-    portal.setAttribute('aria-label', f.top ? '顶楼' : `${f.year} 年`);
+    portal.setAttribute('aria-label', f.top ? '顶楼' : `${f.year} 年${wait ? '，敬请期待' : ''}`);
     clock(); putCake(); SANTA.enter();
     return name;
   };
@@ -228,7 +224,6 @@
   // 点展品：镜头穿过门走进去
   view.addEventListener('click', e => {
     if (SANTA.click(e) || WARP.sky(e)) return;
-    const soon = e.target.closest('[data-soon]'); if (soon) { SOUND.click(); return ROOMS.toast(view, soon.dataset.soon); }
     const move = e.target.closest('[data-room]'), old = e.target.closest('[data-past]');
     if (move) return slide(+move.dataset.room);
     if (old || e.target.closest('[data-now]')) { const id = old ? old.dataset.past : today.id; if (id === skin.id) return slide(1); SOUND.click(); return change(id); }
