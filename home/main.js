@@ -8,7 +8,7 @@
 
   // day：按日期该用的皮肤；today：现在当成“今天”的皮肤；skin：现在穿着的，翻看过去装修时会不同。
   // 换年的皮肤（有 trip 的）第一次出现时，today 先停在上一套，点了更新、穿过时空隧道才换成 day。网址加 ?trip=1 可以重看
-  const ask = new URLSearchParams(location.search), again = ask.has('trip'), day = again ? { id: 'newyear', md: pickSkin().md, ...SKINS.newyear } : pickSkin(), tag = `${day.id}-${NY.year()}`;
+  const ask = new URLSearchParams(location.search), again = ask.has('trip'), day = again ? { id: 'newyear', md: pickSkin().md, ...SKINS.newyear } : pickSkin(), tag = `${day.id}-${NY.year()}-${day.edition || 1}`;
   let gone = false; try { gone = localStorage.getItem('zzsoq-trip') === tag; } catch { }
   let pending = !!day.trip && !ask.get('skin') && (again || !gone), arrived = false;
   let today = pending ? { id: day.trip, md: day.md, ...SKINS[day.trip] } : day, skin = today;
@@ -84,7 +84,7 @@
     if (id !== skin.id) skin = id === today.id ? today : { id, md: today.md, ...SKINS[id] };
     root.dataset.skin = skin.id; try { sessionStorage.setItem('zzsoq-skin', skin.id); } catch { }
     document.querySelectorAll('.door .deco').forEach(d => d.remove());
-    if (skin.wreath) document.querySelectorAll('.door > svg').forEach(s => s.insertAdjacentHTML('afterend', `<svg class="deco" viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice">${skin.wreath()}</svg>`));
+    if (skin.wreath) document.querySelectorAll('.door > svg').forEach((s, i) => s.insertAdjacentHTML('afterend', `<svg class="deco" viewBox="0 0 200 520" preserveAspectRatio="xMaxYMid slice">${skin.wreath(i === 1)}</svg>`));
     deck();
   };
   // 从页面按“返回”回来时，还穿着离开时那套；重新打开则按日期来
