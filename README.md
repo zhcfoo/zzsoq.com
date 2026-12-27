@@ -50,7 +50,7 @@
 
 | 皮肤 | 日期 | 内容 |
 |---|---|---|
-| `christmas` | 12-20 到 12-26 | 还是平时那间木阁楼，布置上圣诞树、松枝、礼物和 Merry Christmas 横幅，窗外下雪；门上花环，门框松枝；《平安夜》音乐 |
+| `christmas` | 12-20 到 12-31 | 还是平时那间木阁楼，布置上圣诞树、松枝、礼物和 Merry Christmas 横幅，窗外下雪；门上花环，门框松枝；《平安夜》音乐 |
 
 - 预览：`zzsoq.com/?skin=christmas`；看平时的样子：`zzsoq.com/?skin=normal`。
 - 手动固定或关掉：改 `index.html` 里的 `USE_SKIN`。

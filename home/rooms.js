@@ -4,7 +4,7 @@
 // 顶楼用过的样子，从旧到新。after：这一天过去之后才进“过去装修”；正在用的那套总是排第一张
 const PAST = [
   { skin: 'normal', name: '木阁楼' },
-  { skin: 'christmas', name: '2026 圣诞', after: '2026-12-26' },
+  { skin: 'christmas', name: '2026 圣诞', after: '2026-12-31' },
   { skin: 'newyear', name: '2027 元旦', after: '2027-01-03' },
 ];
 
